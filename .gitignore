@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+*.db
+
+# Local only
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+
+# Separate promo-video projects that live in this folder; not part of YourLang
+ai-product-video/
+backseat-ad/

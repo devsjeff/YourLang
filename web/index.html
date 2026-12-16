@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YourLang – code in your own words</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/views.css">
+</head>
+<body>
+<div id="app" class="app" data-view="map">
+
+  <header class="top">
+    <button id="homeBtn" class="logo" title="Home">
+      <span id="logoMark" class="logo-mark" aria-hidden="true"></span>
+      <span class="logo-name">YourLang<small>code in your own words</small></span>
+    </button>
+
+    <nav class="modes" aria-label="Section">
+      <button id="modeLearn" class="mode" data-icon="book"><span>Learn</span></button>
+      <button id="modeMake" class="mode" data-icon="code"><span>Make</span></button>
+    </nav>
+
+    <span class="spacer"></span>
+
+    <button id="starsBtn" class="stars" title="Your stars – see the lesson map" data-icon="star"><b id="starCount">0</b></button>
+
+    <div class="menu-wrap">
+      <button id="langBtn" class="btn btn-lang" aria-haspopup="true" aria-expanded="false" title="Change coding language">
+        <span id="langFlag" class="badge">Py</span>
+        <span id="langName" class="lang-name">Python</span>
+        <span class="caret" data-icon="chevron" aria-hidden="true"></span>
+      </button>
+      <div id="langMenu" class="menu menu-right" hidden></div>
+    </div>
+
+    <button id="wordsBtn" class="btn" data-icon="pencil" title="Change any word of your language"><span class="label">My words</span></button>
+    <button id="soundBtn" class="btn btn-icon" data-icon="speaker" title="Sounds on / off" aria-label="Sounds on or off" aria-pressed="true"></button>
+    <button id="settingsBtn" class="btn btn-icon" title="Look, text and sound" aria-label="Settings"><span class="aa" aria-hidden="true">Aa</span></button>
+  </header>
+
+  <!-- ===================================================== lesson map -->
+  <main id="mapView" class="map" aria-label="Lessons">
+    <div class="map-inner">
+      <section class="hero">
+        <div id="heroMascot" class="hero-mascot" aria-hidden="true"></div>
+        <div class="hero-text">
+          <h1 id="heroTitle">Hello, coder!</h1>
+          <p id="heroSub">Pick a level. Pip will help you along the way.</p>
+          <div class="hero-actions">
+            <button id="continueBtn" class="btn btn-go btn-big" data-icon="play"><span>Start learning</span></button>
+            <button id="freeBtn" class="btn btn-big" data-icon="code"><span>Make my own thing</span></button>
+          </div>
+        </div>
+        <div class="rank">
+          <small>You are a</small>
+          <strong id="rankName">Hatchling</strong>
+          <div class="meter" role="progressbar" aria-label="Levels finished"><i id="rankBar"></i></div>
+          <small id="rankText">0 of 40 levels</small>
+        </div>
+      </section>
+      <div id="topics" class="topics"></div>
+    </div>
+  </main>
+
+  <!-- ===================================================== workspace -->
+  <main id="workView" class="work">
+    <aside id="left" class="panel left">
+      <div id="blocksPane" class="blocks-pane">
+        <div class="panel-head"><h2>Building blocks</h2><small>Click or drag into your code</small></div>
+        <div id="blocks" class="blocks"></div>
+      </div>
+      <div id="lessonPane" class="lesson-pane"></div>
+    </aside>
+
+    <div id="splitL" class="split split-v" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+    <section class="center">
+      <div class="panel editor-panel">
+        <div class="docbar">
+          <div class="docbar-make">
+            <input id="fileName" class="file-name" value="Untitled" maxlength="80" spellcheck="false" aria-label="File name" title="Rename">
+            <span id="saveState" class="save-state" aria-live="polite"></span>
+            <span class="spacer"></span>
+            <div class="menu-wrap">
+              <button id="examplesBtn" class="btn btn-small" data-icon="spark" aria-haspopup="true" aria-expanded="false" title="Ready-made programs"><span>Examples</span></button>
+              <div id="examplesMenu" class="menu menu-right" hidden></div>
+            </div>
+            <button id="newFile" class="btn btn-small" data-icon="plus" title="New program"><span class="label">New</span></button>
+            <button id="saveBtn" class="btn btn-small" data-icon="save" title="Save (Ctrl+S)"><span class="label">Save</span></button>
+          </div>
+          <div class="docbar-lesson">
+            <strong id="lessonDocTitle"></strong>
+            <span class="spacer"></span>
+            <button id="resetLesson" class="btn btn-small" data-icon="refresh" title="Put the starting code back"><span>Start over</span></button>
+          </div>
+        </div>
+
+        <div id="editor" class="ed" aria-label="Code editor"></div>
+
+        <div class="actionbar">
+          <button id="runBtn" class="btn btn-run" title="Run (Ctrl+Enter)"><span class="ic" data-icon="play"></span><span id="runLabel">Run</span></button>
+          <button id="stepBtn" class="btn" data-icon="steps" title="Watch your program run one line at a time"><span>Step by step</span></button>
+          <button id="checkBtn" class="btn btn-check" data-icon="check" title="Check my answer (Ctrl+Shift+Enter)"><span>Check</span></button>
+          <span class="spacer"></span>
+          <button id="diagMsg" class="diag-msg" hidden></button>
+          <span id="cursorPos" class="status-item">Ln 1, Col 1</span>
+        </div>
+      </div>
+
+      <div id="splitH" class="split split-h" role="separator" aria-orientation="horizontal" title="Drag to resize"></div>
+
+      <div id="console" class="panel console">
+        <div class="console-head">
+          <h2>Output</h2>
+          <span id="runState" class="run-state" aria-live="polite"></span>
+          <span class="spacer"></span>
+          <button id="clearBtn" class="btn btn-ghost btn-small">Clear</button>
+        </div>
+        <div id="stepper" class="stepper" hidden></div>
+        <div class="console-main">
+          <div id="consoleBody" class="console-body" tabindex="0" aria-live="polite">
+            <div id="consoleOut" class="console-out"></div>
+            <form id="consoleForm" class="console-form" hidden autocomplete="off">
+              <input id="consoleInput" class="console-input" aria-label="Type your answer and press Enter" placeholder="Type your answer here" spellcheck="false">
+              <button class="btn btn-small btn-go" type="submit">Send</button>
+            </form>
+          </div>
+          <div id="varBoxes" class="var-boxes" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="splitR" class="split split-v" role="separator" aria-orientation="vertical" title="Drag to resize"></div>
+
+    <aside class="panel side">
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" role="tab" data-tab="picture">Picture</button>
+        <button class="tab" role="tab" data-tab="words">Words</button>
+        <button class="tab" role="tab" data-tab="python">Python</button>
+        <button class="tab tab-files" role="tab" data-tab="files">Files</button>
+      </div>
+
+      <div class="pane is-active" data-pane="picture">
+        <div class="pane-note">
+          <label class="speed">Pen speed
+            <select id="speed"><option value="slow">Slow</option><option value="normal" selected>Normal</option><option value="fast">Fast</option><option value="instant">Instant</option></select>
+          </label>
+        </div>
+        <div class="stage-wrap">
+          <canvas id="stage" aria-label="Your drawing"></canvas>
+          <div id="stageEmpty" class="stage-empty"></div>
+        </div>
+        <div class="pane-foot">
+          <button id="replayBtn" class="btn btn-small" data-icon="refresh"><span>Draw again</span></button>
+          <button id="savePic" class="btn btn-small" data-icon="download"><span>Save picture</span></button>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="words">
+        <div class="pane-note">
+          <input id="cheatSearch" class="search" type="search" placeholder="Search words" aria-label="Search words">
+        </div>
+        <div id="cheat" class="cheat"></div>
+        <div class="pane-foot"><button id="editWords" class="btn btn-small" data-icon="pencil"><span>Change my words</span></button></div>
+      </div>
+
+      <div class="pane" data-pane="python">
+        <div class="pane-note">
+          <span>The real Python your code turns into.</span>
+          <button id="copyPy" class="btn btn-ghost btn-small" data-icon="copy"><span>Copy</span></button>
+        </div>
+        <div id="pyView" class="pyview"><pre class="code"><code id="pyCode"></code></pre></div>
+        <div class="pane-foot">
+          <button id="importPy" class="btn btn-small">Paste Python → my words</button>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="files">
+        <div class="pane-note"><span>Saved on this computer.</span></div>
+        <div id="fileList" class="file-list"></div>
+        <div></div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
