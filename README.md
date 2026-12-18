@@ -50,14 +50,15 @@ Needs only Node (for the tests) or Python 3 (for the tiny server). **No `npm ins
 
 ### Put it online
 
-Upload the folder to any static host. On GitHub Pages: *Settings → Pages → Deploy from a branch →
+On Vercel it is already wired up: the game is published at `/play/` (see the classroom section below).
+Elsewhere, upload the folder to any static host. On GitHub Pages: *Settings → Pages → Deploy from a branch →
 `main` / root*. All paths are relative, so it also works from a sub-folder such as
 `https://you.github.io/YourLang/`.
 
 ### Test it
 
 ```bash
-npm test             # the game: Node 20+, 68 tests, about 2 seconds (no install needed)
+npm test             # the game: Node 20+, 69 tests, about 2 seconds (no install needed)
 ```
 
 The tests run the real engine: every lesson's solution passes and every starter fails in **all
@@ -142,9 +143,11 @@ npm run build        # builds dist/ from learn/ and the lessons in legacy/yourla
 npm run test:learn   # checks the built course
 ```
 
-`vercel.json` builds and serves `dist/` (the classroom). **The game in `index.html` and `src/` is
-not part of that build**: serve the repository root with any static host (for example GitHub Pages) or
-with `npm start`.
+`vercel.json` builds and serves `dist/`: the classroom at `/`, and the **game at `/play/`**
+(`npm run build` copies `index.html`, `src/` and `assets/` there unchanged; `/play` redirects to
+`/play/`). To check the real Vercel setup locally, run `npm run build` and then
+`node tools/preview_dist.mjs`, which serves `dist/` with the redirects and headers from `vercel.json`.
+The game also runs from the repository root with `npm start` or on any static host such as GitHub Pages.
 
 ## The old Studio
 

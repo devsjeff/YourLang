@@ -4,8 +4,20 @@
     {
       "name": "yourlang",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["tools/serve.py", "8765"],
+      "runtimeArgs": [
+        "tools/serve.py",
+        "8765"
+      ],
       "port": 8765
+    },
+    {
+      "name": "yourlang-dist",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/preview_dist.mjs",
+        "8766"
+      ],
+      "port": 8766
     }
   ]
 }

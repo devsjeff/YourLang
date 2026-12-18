@@ -128,6 +128,17 @@ test("the app never talks to a server", () => {
   assert.doesNotMatch(html, /<link[^>]+href="https?:/, "no styles or fonts from other sites");
 });
 
+test("the game works from a sub-folder (/play/) and without eval", () => {
+  const html = read(join(root, "index.html"));
+  for (const m of html.matchAll(/(?:href|src)="([^"]+)"/g)) assert.doesNotMatch(m[1], /^\//, `root-absolute URL in index.html: ${m[1]}`);
+  const offenders = [];
+  for (const file of srcFiles) {
+    const text = read(file).replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+    if (/(^|[^.\w])eval\s*\(|new Function\s*\(|["'`]\/(src|assets)\//.test(text)) offenders.push(relative(root, file));
+  }
+  assert.deepEqual(offenders, []);
+});
+
 test("the page has a manifest-free single entry and loads its fonts from this folder", () => {
   const css = read(join(root, "src", "styles", "fonts.css"));
   assert.doesNotMatch(css, /https?:\/\//);

@@ -2,6 +2,9 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/play", "destination": "/play/", "statusCode": 308 }
+  ],
   "headers": [
     {
       "source": "/(.*)",

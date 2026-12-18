@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { readFile, writeFile, copyFile, mkdir, readdir } from "node:fs/promises";
+import { readFile, writeFile, copyFile, mkdir, readdir, cp } from "node:fs/promises";
 import { loadPyodide } from "pyodide";
 import { samples } from "./course.js";
 
@@ -23,6 +23,12 @@ await copyFile(
 await copyFile("node_modules/@fontsource-variable/plus-jakarta-sans/LICENSE", "dist/jakarta-license.txt");
 await copyFile("assets/fonts/jetbrains-mono-latin.woff2", "dist/mono.woff2");
 await copyFile("assets/fonts/LICENSE-jetbrains-mono.txt", "dist/mono-license.txt");
+
+// The game (index.html, src/, assets/) is plain static files with relative paths: publish it unchanged at /play/.
+await mkdir("dist/play", { recursive: true });
+await copyFile("index.html", "dist/play/index.html");
+await cp("src", "dist/play/src", { recursive: true });
+await cp("assets", "dist/play/assets", { recursive: true });
 
 // Reuse the same course, drawing commands, translator and grading rules as the local IDE.
 // The sources live in legacy/yourlang; inside Pyodide they are mounted as the `yourlang` package.
