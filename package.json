@@ -1,11 +1,25 @@
 {
   "name": "yourlang",
-  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Learn to code in your own language. A static web app: no server, no build step.",
+  "description": "Learn to code in your own language. The game (index.html + src/) is a static app; learn/ is the browser Python classroom built for Vercel.",
   "scripts": {
+    "start": "python tools/serve.py",
     "test": "node --test \"tests/*.test.mjs\"",
-    "start": "python tools/serve.py"
+    "build": "node learn/build.js",
+    "test:learn": "node learn/check.js"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-python": "6.2.1",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
+    "@lezer/highlight": "1.2.5",
+    "esbuild": "0.28.2",
+    "lucide": "1.94.0",
+    "pyodide": "314.0.8"
   }
 }

@@ -11,3 +11,6 @@ Thumbs.db
 # Separate promo-video projects that live in this folder; not part of YourLang
 ai-product-video/
 backseat-ad/
+node_modules/
+dist/
+.vercel/

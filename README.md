@@ -57,7 +57,7 @@ Upload the folder to any static host. On GitHub Pages: *Settings → Pages → D
 ### Test it
 
 ```bash
-npm test             # Node 20+; 68 tests, about 2 seconds
+npm test             # the game: Node 20+, 68 tests, about 2 seconds (no install needed)
 ```
 
 The tests run the real engine: every lesson's solution passes and every starter fails in **all
@@ -129,8 +129,26 @@ resets it, and *Me → Erase my progress* does the same). Read-aloud uses the vo
 - Bundled fonts cover Latin letters; other scripts use the device's own fonts.
 - Words must be separated by spaces, also in Chinese (`如果 x > 5`, not `如果x>5`).
 
+## The browser Python classroom (`learn/`)
+
+A second, separate frontend: [Learn Python with YourLang](https://yourlang.vercel.app) has 42 free
+exercises in ten topics, a playground that shows any coding language as real Python, and runs real
+CPython on the learner's device with Pyodide in a Web Worker. Lesson instructions come in English,
+Hindi and Chinese. Progress and drafts stay in the browser, and long runs stop after four seconds.
+
+```bash
+npm ci               # installs Pyodide, CodeMirror and esbuild (Node 24+)
+npm run build        # builds dist/ from learn/ and the lessons in legacy/yourlang
+npm run test:learn   # checks the built course
+```
+
+`vercel.json` builds and serves `dist/` (the classroom). **The game in `index.html` and `src/` is
+not part of that build**: serve the repository root with any static host (for example GitHub Pages) or
+with `npm start`.
+
 ## The old Studio
 
 The first version was a Python server with a full IDE (step-by-step debugger, drawing paper, custom
-block delimiters, a sandboxed process). It is kept, working, in [`legacy/`](legacy/README.md). The new
-app reuses its language packs and lessons through `tools/export_data.py`.
+block delimiters, a sandboxed process). It is kept, working, in [`legacy/`](legacy/README.md). The game
+reuses its language packs and lessons through `tools/export_data.py`, and the classroom's build reads
+`legacy/yourlang` directly.
