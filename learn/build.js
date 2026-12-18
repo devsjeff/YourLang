@@ -1,0 +1,71 @@
+import { build } from "esbuild";
+import { readFile, writeFile, copyFile, mkdir, readdir } from "node:fs/promises";
+import { loadPyodide } from "pyodide";
+import { samples } from "./course.js";
+
+await mkdir("dist/python", { recursive: true });
+for (const file of ["index.html", "style.css", "pip.webp", "valley.webp", "worker.js", "logo.svg"]) {
+  await copyFile("learn/" + file, "dist/" + file);
+}
+for (const file of [
+  "pyodide.mjs",
+  "pyodide.asm.mjs",
+  "pyodide.asm.wasm",
+  "python_stdlib.zip",
+  "pyodide-lock.json",
+]) {
+  await copyFile("node_modules/pyodide/" + file, "dist/python/" + file);
+}
+await copyFile(
+  "node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2",
+  "dist/jakarta.woff2",
+);
+await copyFile("node_modules/@fontsource-variable/plus-jakarta-sans/LICENSE", "dist/jakarta-license.txt");
+await copyFile("web/fonts/jetbrains-mono-latin.woff2", "dist/mono.woff2");
+await copyFile("web/fonts/LICENSE-jetbrains-mono.txt", "dist/mono-license.txt");
+
+// Reuse the same course, drawing commands, translator and grading rules as the local IDE.
+const files = {};
+for (const name of [
+  "__init__",
+  "spec",
+  "profile",
+  "lexer",
+  "translator",
+  "diagnostics",
+  "i18n",
+  "lessons",
+  "sandbox/runner",
+]) {
+  const path = "yourlang/" + name + ".py";
+  files[path] = await readFile(path, "utf8");
+}
+for (const folder of ["yourlang/presets", "yourlang/lessons_i18n"]) {
+  for (const name of await readdir(folder)) {
+    const path = folder + "/" + name;
+    files[path] = await readFile(path, "utf8");
+  }
+}
+files["engine.py"] = await readFile("learn/engine.py", "utf8");
+await writeFile("dist/engine.json", JSON.stringify(files));
+
+const py = await loadPyodide();
+for (const [name, content] of Object.entries(files)) {
+  if (name.includes("/")) py.FS.mkdirTree(name.slice(0, name.lastIndexOf("/")));
+  py.FS.writeFile(name, content);
+}
+const examples = ['# Try changing this message\nprint("Hello, world!")', ...samples.map((item) => item[1])];
+py.globals.set("examples", JSON.stringify(examples));
+const course = py.runPython(`
+import json
+from engine import course
+json.dumps(course(json.loads(examples)), ensure_ascii=False)
+`);
+await writeFile("dist/course.json", course);
+await build({
+  entryPoints: ["learn/main.js"],
+  outfile: "dist/app.js",
+  bundle: true,
+  minify: true,
+  format: "esm",
+});

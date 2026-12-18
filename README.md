@@ -11,7 +11,27 @@ warna:                          否则：                         👈 🙃 👉
     likho("bada")                   打印（"大人"）                  📢("grown-up") 👈
 ```
 
-## Run it
+## Browser edition
+
+[Learn Python with YourLang](https://yourlang.vercel.app) offers 42 free exercises in ten topics.
+Choose English, Hindi or Chinese lesson instructions in the profile menu. In the Playground,
+pick a coding language to try an example in that vocabulary and see its Python translation.
+Progress and drafts are stored in the current browser. The Playground supports the built-in
+drawing commands and the Python math module. Long runs stop after four seconds.
+
+Use Node.js 24 or newer to build and test the frontend.
+
+```bash
+npm ci
+npm run build
+npm test
+```
+
+Serve `dist/` over HTTP. Vercel builds this folder from the repository root using
+`vercel.json`. A Web Worker runs Python with Pyodide on the learner's device.
+The browser edition shares lesson content and language tools with the local edition below.
+
+## Run the original local edition
 
 Needs Python 3.10+ and nothing else (no `pip install`, no build step).
 
