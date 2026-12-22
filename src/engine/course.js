@@ -159,16 +159,19 @@ export async function grade(id, profile, source, lang) {
   try { tree = parse(python); } catch (e) { return failed(e, profile, source, lang); }
   const cases = lv.cases.length ? lv.cases : [{ inputs: [], expect: [], exact: true, never: [] }];
   let strokes = [], output = "", error = null, wordsOk = true, wordsNote = "";
+  let inputs = cases[0].inputs; // the answers typed in the run worth showing: the first that failed, else the first
   for (const c of cases) {
     const run = await runWithAnswers(python, c.inputs);
     if (!output) { output = run.output; strokes = run.strokes; }
     if (run.status !== "ok") {
+      inputs = c.inputs;
       error = run.error;
       wordsOk = false;
       wordsNote = run.status === "stopped" ? note(lang, "asked_more", "The program asked more questions than expected.") : note(lang, "not_finished", "The program did not finish.");
       break;
     }
     if (lv.cases.length && !outputMatches(run.output, c)) {
+      inputs = c.inputs;
       wordsOk = false;
       const typed = c.inputs.join(", ");
       wordsNote = typed ? note(lang, "typed", `When I typed  ${typed}  it did not match.`, { typed }) : "";
@@ -186,7 +189,7 @@ export async function grade(id, profile, source, lang) {
   return {
     passed: !error && checks.every((c) => c.ok), checks,
     error: error ? friendlyError(error, profile, source, lang) : null,
-    output: output.slice(0, 4000), strokes: strokes.slice(0, 3000),
+    output: output.slice(0, 4000), strokes: strokes.slice(0, 3000), inputs,
   };
 }
 const failed = (e, profile, source, lang) => ({ passed: false, checks: [], error: friendlyError({ type: e.type || "SyntaxError", message: e.message, line: e.line || 0, hint: e.hint || "" }, profile, source, lang), output: "", strokes: [] });

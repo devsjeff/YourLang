@@ -12,7 +12,7 @@ import {
 } from "../lib/store.js";
 import { ORDER } from "../engine/course.js";
 import { toBlocks } from "./beach.js";
-import { art, button, slotDeck, tool } from "./kit.js";
+import { art, button, flyWord, slotDeck, tool } from "./kit.js";
 import { badgeRow, pip } from "./parts.js";
 import { Scene } from "./scene.js";
 import { SUGGEST } from "./suggest.js";
@@ -101,10 +101,12 @@ export class Workshop {
     });
     const error = h("span", { class: "is-error", role: "status" });
     const next = button("is-run", () => { if (!next.disabled) this.go(this.step + 1); }, t("next2"), icon("next"));
-    const chips = ideas.map((word) => button("is-choice big", () => {
+    const chips = ideas.map((word) => button("is-choice big", (e) => {
+      const chip = e.currentTarget;
       input.value = word;
       sfx.click();
       update();
+      flyWord(chip, input, this.root);
     }, h("span", { dir: "auto" }, word)));
     const update = () => {
       this.picks[c.py] = input.value.trim();

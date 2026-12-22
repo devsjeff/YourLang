@@ -9,7 +9,7 @@ import { speak, stopSpeaking } from "../lib/voice.js";
 import { firstLevels, greetingCode, runSteps, SHOW } from "./firstSteps.js";
 import { playProgram } from "./world.js";
 import { SUGGEST } from "./suggest.js";
-import { brand, button, langSwitch, slotDeck, tool } from "./kit.js";
+import { brand, button, flyWord, langSwitch, slotDeck, tool } from "./kit.js";
 
 const TASK = ["starTask", "orderTask", "wordTask", "pyTask"];
 const TIP = ["starTip", "orderTip", "wordTip", "pyTip"];
@@ -167,10 +167,12 @@ export function showIntro() {
       const suggestions = naming
         ? [...new Set([sample, "show", "दिखाओ", ...SUGGEST[getLang()].print])].slice(0, 4)
         : [...new Set([greeting, "Hi Pip!", "🌈", "नमस्ते!"])].slice(0, 3);
-      const chips = suggestions.map(word => button("is-choice", () => {
+      const chips = suggestions.map(word => button("is-choice", e => {
+        const chip = e.currentTarget;
         field.value = word;
         sfx.click();
         update();
+        flyWord(chip, field, root);
       }, word));
       const mine = h("code", { dir: "ltr" });
       const python = h("code", { dir: "ltr" });

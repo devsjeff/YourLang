@@ -44,7 +44,7 @@ export class Scene {
     const box = this.el.getBoundingClientRect();
     if (!box.width) return;
     const wide = window.innerWidth >= 860;
-    const room = Math.max(160, window.innerHeight * (this.el.classList.contains("small") ? 0.26 : wide ? 0.6 : 0.36));
+    const room = Math.max(160, window.innerHeight * (this.el.classList.contains("small") ? 0.26 : wide ? 0.6 : window.innerHeight <= 720 ? 0.27 : 0.36));
     const cell = Math.floor(Math.min((box.width - 32) / this.grid.w, room / this.grid.h, wide ? 120 : 92));
     this.board.style.setProperty("--cell", `${Math.max(28, cell)}px`);
   }

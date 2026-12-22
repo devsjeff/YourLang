@@ -40,10 +40,14 @@ below it, and **More** (stars, ideas to make, settings, replay, the classroom).
    language, or type your own, with live checks for clashes). Then solve a puzzle using those words,
    and name and colour **their own programming language**.
 3. **Python Peak** (40 levels, 10 worlds). Talking, boxes, numbers, questions, decisions, loops,
-   drawing, lists, own commands and big missions. Lessons, hints and errors use the child's own
-   words. Word keys and the answer's text can be tapped, digits and symbols sit behind **123**, and
-   one **Go** button checks the work (lessons that ask questions also have Run). After three levels a **My words | Python** switch rewrites the
-   same program in standard Python, and the win screen shows *your code in real Python*.
+   drawing, lists, own commands and big missions. Each lesson is the program with a few holes, and the
+   child taps pieces into them: no typing. A hint makes the right piece glow, wrong pieces turn red,
+   and questions are answered for the child so they can watch the program talk. The keyboard button
+   switches to typing for those who want it. After three levels a **My words | Python** switch
+   rewrites the same program in standard Python, and the win screen shows *your code in real Python*.
+
+Wherever pieces go into boxes, the tapped word visibly flies into its box, and **Back** (last piece)
+and **Start again** (all pieces) undo mistakes.
 
 Around the journey: stars, XP, streak, badges, ideas for free play, read-aloud in the child's
 language, dark mode, and a grown-ups' corner with a printable certificate.
@@ -69,7 +73,7 @@ Elsewhere, upload the folder to any static host. On GitHub Pages: *Settings → 
 ### Test it
 
 ```bash
-npm test             # the game: Node 20+, 83 tests, a few seconds (no install needed)
+npm test             # the game: Node 20+, 86 tests, a few seconds (no install needed)
 ```
 
 The tests run the real engine: every lesson's solution passes and every starter fails in **all
@@ -93,7 +97,8 @@ your words ──▶ words.js ──▶ Python text ──▶ pyparse.js ──�
 | `src/engine/course.js` | The 40 levels and the grader (goals tick themselves off) |
 | `src/engine/friendly.js` | Friendly error messages (English, Hindi, Chinese) |
 | `src/game/world.js` | Robot Beach levels, blocks → Python, and replaying the real run as Pip's steps |
-| `src/game/kit.js`, `scene.js`, `beach.js` | Tap-or-drag blocks and the language switch, the grid scene with Pip, the level screen |
+| `src/game/kit.js`, `scene.js`, `beach.js` | Tap-or-drag blocks with Back and Start again, the language switch, the grid scene with Pip, the level screen |
+| `src/game/puzzles.js`, `tapboard.js` | The tap-to-build version of all 40 Python lessons: the holes, the pieces, and the board |
 | `src/game/intro.js`, `firstSteps.js` | The four opening missions |
 | `src/game/workshop.js`, `peak.js`, `editor.js`, `screens.js`, `sheets.js` | Word Workshop, Python Peak lessons and their code box, home and the pages under More, Plus and parents' sheets |
 | `src/lib/store.js` | Progress, words, streaks, badges. Saved in this browser's `localStorage` (`ylp.v2`) |

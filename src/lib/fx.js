@@ -1,4 +1,4 @@
-// Celebration confetti and read-aloud.
+// Celebration confetti, pieces flying into their boxes, and read-aloud.
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -40,6 +40,34 @@ export function confetti() {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+}
+
+export const FLIGHT = 700; // ms: slow enough for a child to follow a word into its box
+
+/**
+ * A copy of `piece` lifts off at the rectangle `from`, glides and settles on `to`. `host` keeps the
+ * copy styled like the original. Resolves when it lands (at once if motion is turned down).
+ */
+export function fly(piece, from, to, { host = document.body, ms = FLIGHT } = {}) {
+  if (calm() || !piece?.isConnected || !from.width || !to.width) return Promise.resolve();
+  const size = piece.getBoundingClientRect();
+  const face = piece.cloneNode(true);
+  face.classList.add("flyer");
+  face.removeAttribute("id");
+  face.inert = true;
+  Object.assign(face.style, { left: `${size.left}px`, top: `${size.top}px`, width: `${size.width}px`, height: `${size.height}px` });
+  host.append(face);
+  const at = (r) => ({
+    x: r.left + r.width / 2 - size.left - size.width / 2, y: r.top + r.height / 2 - size.top - size.height / 2,
+    s: Math.min(1, r.width / size.width, r.height / size.height),
+  });
+  const frame = (x, y, s, tilt = 0) => ({ transform: `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${s})` });
+  const a = at(from), b = at(to);
+  const lift = { ...frame((a.x + b.x) / 2, (a.y + b.y) / 2 - 36, Math.max(a.s, b.s) * 1.1, -5), offset: 0.45 };
+  const flight = face.animate([frame(a.x, a.y, a.s), lift, frame(b.x, b.y, b.s)], { duration: ms, easing: "cubic-bezier(.45, .05, .3, 1)", fill: "forwards" });
+  // a page that is not being drawn never finishes an animation, so a timer lands the piece anyway
+  const late = new Promise((resolve) => setTimeout(resolve, ms + 250));
+  return Promise.race([flight.finished.catch(() => {}), late]).then(() => face.remove());
 }
 
 export const canSpeak = () => "speechSynthesis" in window;
