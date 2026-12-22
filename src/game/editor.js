@@ -13,7 +13,7 @@ const wordChar = (c) => !!c && /[\p{L}\p{N}_]/u.test(c);
 
 // A word key for a command types the brackets too: one tap gives `forward()`, and `print(|)` with the caret inside.
 const CALLABLE = new Set(PYTHON_WORDS.filter((w) => ["builtin", "drawing", "method"].includes(w.cat) && !["self", "super"].includes(w.py)).map((w) => w.py));
-const NO_ARGS = new Set(["forward", "backward", "turn_left", "turn_right", "pen_up", "pen_down", "go_home"]);
+const NO_ARGS = new Set(["forward", "backward", "turn_left", "turn_right", "pen_up", "pen_down", "go_home", "up", "down", "left", "right"]);
 
 /**
  * The words in a piece of code, written in the learner's language, in the order they are needed.
@@ -42,9 +42,12 @@ export function tokensFor(code, profile) {
   return out.slice(0, 14);
 }
 
+/** The bits of text an answer needs, so a young child can tap them instead of spelling them. */
+export const textsIn = (code) => [...new Set([...code.matchAll(/"([^"\n]{1,20})"|'([^'\n]{1,20})'/g)].map((m) => m[1] ?? m[2]))].slice(0, 4);
+
 export class CodeBox {
   /** opts: {value, words: [{label, py} (or plain strings) for the word keys], onInput, rows} */
-  constructor({ value = "", words = [], onInput = () => {}, rows = 6, label = "" } = {}) {
+  constructor({ value = "", words = [], texts = [], onInput = () => {}, rows = 6, label = "" } = {}) {
     this.kb = !coarse;
     this.onInput = onInput;
     this.ta = h("textarea", {
@@ -57,22 +60,26 @@ export class CodeBox {
     this.ta.addEventListener("keydown", (e) => this.onKey(e));
     this.el = h("div", { class: "editor" }, this.ta);
     this.tray = h("div", { class: "tray" });
-    this.setWords(words);
+    this.setWords(words, texts);
     this.grow();
   }
 
   get value() { return this.ta.value; }
   set value(v) { this.ta.value = v; this.grow(); this.onInput(v); }
 
-  setWords(words) {
+  setWords(words, texts = []) {
     const key = (label, onclick, cls = "") => h("button", { class: `key ${cls}`, type: "button", onclick, "aria-label": label.length > 2 ? label : undefined }, label);
-    const util = [
-      h("button", { class: "key util", type: "button", "aria-pressed": String(this.kb), "aria-label": "keyboard", html: ico("keyboard"), onclick: (e) => this.toggleKb(e.currentTarget) }),
-      key("↵", () => this.newline(), "util"), key("⇥", () => this.put("    "), "util"), key("⌫", () => this.back(), "util"),
-    ];
     const wordKeys = words.map((w) => (typeof w === "string" ? { label: w } : w)).map((w) => key(w.label, () => this.putWord(w), "word"));
-    const symKeys = [...DIGITS, ...SYMBOLS].map((s) => key(s, () => this.tap(s)));
-    this.tray.replaceChildren(h("div", { class: "keys" }, ...util, ...wordKeys), h("div", { class: "keys" }, ...symKeys));
+    const textKeys = texts.map((text) => key(`"${text}"`, () => this.putText(text), "word"));
+    // digits and symbols stay tucked away until they are asked for
+    const more = h("div", { class: "keys", hidden: true },
+      h("button", { class: "key util", type: "button", "aria-pressed": String(this.kb), "aria-label": "keyboard", html: ico("keyboard"), onclick: (e) => this.toggleKb(e.currentTarget) }),
+      key("⇥", () => this.put("    "), "util"), ...[...DIGITS, ...SYMBOLS].map((s) => key(s, () => this.tap(s))));
+    const open = h("button", { class: "key util", type: "button", "aria-expanded": "false", onclick: () => {
+      more.hidden = !more.hidden;
+      open.setAttribute("aria-expanded", String(!more.hidden));
+    } }, "123");
+    this.tray.replaceChildren(h("div", { class: "keys" }, ...wordKeys, ...textKeys, key("↵", () => this.newline(), "util"), key("⌫", () => this.back(), "util"), open), more);
     // keep the caret where it is when a key is tapped
     this.tray.onpointerdown = (e) => { if (e.target.closest(".key") && !e.target.closest("[aria-pressed]")) e.preventDefault(); };
   }
@@ -108,6 +115,17 @@ export class CodeBox {
     if (py && NO_ARGS.has(py)) this.put(`${lead}${label}()`);
     else if (py && CALLABLE.has(py)) this.put(`${lead}${label}()`, 1);
     else this.put(`${lead}${label}`);
+  }
+
+  /** Text goes between the quotes: where the caret is, else into the first empty pair. */
+  putText(text) {
+    const ta = this.ta;
+    const quote = (c) => c === '"' || c === "'";
+    if (quote(ta.value[ta.selectionStart - 1]) && quote(ta.value[ta.selectionStart])) return this.put(text);
+    const empty = ta.value.indexOf('""');
+    if (empty < 0) return this.put(`"${text}"`);
+    ta.selectionStart = ta.selectionEnd = empty + 1;
+    this.put(text);
   }
 
   back() {

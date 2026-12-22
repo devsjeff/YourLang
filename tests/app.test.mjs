@@ -40,8 +40,8 @@ test("every key the code asks for in English exists", () => {
     for (const m of read(file).matchAll(/\bt\("([A-Za-z0-9_]+)"/g)) if (!(m[1] in en)) missing.add(`${m[1]}  (${relative(root, file)})`);
   }
   // keys built at run time: level names, command names, block labels, badges
-  const dynamic = [...BEACH.flatMap((_, i) => [`b${i + 1}`, `b${i + 1}t`]), "cmdforward", "cmdturn_left", "cmdturn_right", "cmdprint",
-    "blkWalk", "blkLeft", "blkRight", "blkRepeat", "blkSay", ...store.BADGES.map((b) => b.label)];
+  const dynamic = [...BEACH.flatMap((_, i) => [`b${i + 1}`, `b${i + 1}t`]), "cmdup", "cmddown", "cmdleft", "cmdright", "cmdprint",
+    "blkWalk", "blkUp", "blkDown", "blkLeftMove", "blkRightMove", "blkSay", "tipTap", "tipSay", ...store.BADGES.map((b) => b.label)];
   for (const k of dynamic) if (!(k in en)) missing.add(k);
   assert.deepEqual([...missing], []);
 });

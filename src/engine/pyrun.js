@@ -813,6 +813,10 @@ function addPen(b, ctx) {
   def("dot", (a) => { emit({ op: "dot", x: r2(pen.x), y: r2(pen.y), r: r2(Math.abs(a.length ? num(a[0], "dot") : 14) / 2), c: pen.c }); return null; });
   def("jump_to", (a) => { moveTo(num(a[0], "jump_to"), num(a[1], "jump_to"), false); return null; });
   def("go_home", () => { pen.a = 90; moveTo(0, 0, false); return null; });
+  // Robot Beach arrows: one square that way on the screen, however Pip was facing.
+  for (const [name, angle] of [["up", 90], ["left", 180], ["down", 270], ["right", 0]]) {
+    def(name, () => { pen.a = angle; travel(50); return null; });
+  }
 }
 
 // ---------------------------------------------------------------- running a program

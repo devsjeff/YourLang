@@ -2,7 +2,7 @@
 //
 // Blocks are really Python. A block program is turned into Python text, run by the real
 // interpreter (engine/pyrun.js), and the pen strokes it draws are read back as steps on the grid:
-// one forward() is one square. Typed programs in the learner's own words work the same way.
+// one move is one square. Typed programs in the learner's own words work the same way.
 
 import { runProgram } from "../engine/pyrun.js";
 
@@ -13,52 +13,41 @@ const DY = [0, -1, 0, 1];
 export const dirIndex = (d) => DIRS.indexOf(d);
 
 // ---------------------------------------------------------------- levels
-const W = (n = 1) => Array.from({ length: n }, () => ({ k: "walk" }));
-const walk = (n) => W(n);
-const left = () => ({ k: "left" });
-const right = () => ({ k: "right" });
-const repeat = (n, body) => ({ k: "repeat", n, body });
+// Young children find "turn left" hard (whose left?), so the beach uses arrows: each one moves Pip
+// one square that way on the screen. The number of boxes is the number of steps in the answer.
 const say = (text = "Hello") => ({ k: "say", text });
+const steps = (path) => path.split(" ").map((k) => (k === "say" ? say() : { k }));
+const level = (id, grid, path, extra = {}) => {
+  const solution = steps(path);
+  const goal = { flag: true, stars: grid.join("").includes("*"), say: path.includes("say") };
+  return { id, grid, dir: "N", goal, solution, max: solution.length, par: solution.length, ...extra };
+};
 
 // Grid legend: P Pip, . grass, # rock, * star, F flag
 export const BEACH = [
-  { id: "b1", grid: ["P..F"], dir: "E", goal: { flag: true }, blocks: ["walk"], max: 6, par: 3, solution: [...walk(3)] },
-  { id: "b2", grid: ["..F", "...", "P.."], dir: "N", goal: { flag: true }, blocks: ["walk", "right"], max: 8, par: 5, solution: [...walk(2), right(), ...walk(2)] },
-  { id: "b3", grid: ["....F", ".###.", "P...."], dir: "E", goal: { flag: true }, blocks: ["walk", "left", "right"], max: 9, par: 7, solution: [...walk(4), left(), ...walk(2)] },
-  { id: "b4", grid: ["P......F"], dir: "E", goal: { flag: true }, blocks: ["walk", "repeat"], max: 3, par: 2, solution: [repeat(7, [...walk(1)])] },
-  { id: "b5", grid: ["###F", "##..", "#..#", "P.##"], dir: "E", goal: { flag: true }, blocks: ["walk", "left", "right", "repeat"], max: 6, par: 5, solution: [repeat(3, [...walk(1), left(), ...walk(1), right()])] },
-  { id: "b6", grid: ["..*.", ".#*.", "P.*."], dir: "E", goal: { stars: true }, blocks: ["walk", "left", "right", "repeat"], max: 8, par: 5, solution: [...walk(2), left(), ...walk(2)] },
-  { id: "b7", grid: ["*.*", ".#.", "P.*"], dir: "N", goal: { stars: true }, blocks: ["walk", "left", "right", "repeat"], max: 5, par: 4, solution: [repeat(3, [...walk(2), right()])] },
-  { id: "b8", grid: ["P..F"], dir: "E", goal: { flag: true, say: true }, blocks: ["walk", "repeat", "say"], max: 5, par: 3, solution: [repeat(3, [...walk(1)]), say("Hello")] },
+  level("b1", ["P.F"], "right right", { blocks: ["right"] }),
+  level("b2", ["F", ".", "P"], "up up", { blocks: ["up"] }),
+  level("b3", ["..F", "P.."], "up right right", { blocks: ["up", "right"] }),
+  level("b4", ["P..", "..F"], "right right down", { blocks: ["down", "right"] }),
+  level("b5", ["..F", "P*."], "right up right", { blocks: ["up", "right"] }),
+  level("b6", ["...", "P#F"], "up right right down", { blocks: ["up", "down", "left", "right"] }),
+  level("b7", ["P.F"], "right right say", { blocks: ["right", "say"] }),
+  level("b8", ["*.F", ".#.", "P.."], "up up right right say", { blocks: ["up", "right", "say"] }),
 ];
 
-// The Workshop's test level is typed, not built from blocks.
-export const WORKSHOP_LEVEL = { id: "w", grid: ["...F", "P..."], dir: "E", goal: { flag: true, say: true } };
+// The Workshop's test level: the child's own words, then a greeting at the flag.
+export const WORKSHOP_LEVEL = level("w", ["..F", "P.."], "up right right say", { blocks: ["up", "down", "left", "right", "say"] });
 
-export const BLOCK_KINDS = ["walk", "left", "right", "repeat", "say"];
-export const PY_WORD = { walk: "forward", left: "turn_left", right: "turn_right", say: "print", repeat: "for" };
+export const PY_WORD = { walk: "forward", up: "up", down: "down", left: "left", right: "right", say: "print" };
 
 // ---------------------------------------------------------------- blocks <-> Python
-export function countBlocks(list) {
-  return list.reduce((n, b) => n + 1 + (b.k === "repeat" ? countBlocks(b.body) : 0), 0);
-}
+export const countBlocks = (list) => list.filter(Boolean).length;
 
-export function blocksToPython(list, depth = 0) {
-  const pad = "    ".repeat(depth);
-  const loopVar = "ijklmn"[depth] || "i";
-  const lines = [];
-  for (const b of list) {
-    if (b.k === "walk") lines.push(`${pad}forward()`);
-    else if (b.k === "left") lines.push(`${pad}turn_left()`);
-    else if (b.k === "right") lines.push(`${pad}turn_right()`);
-    else if (b.k === "say") lines.push(`${pad}print(${JSON.stringify(String(b.text ?? "").slice(0, 60))})`);
-    else if (b.k === "repeat") {
-      lines.push(`${pad}for ${loopVar} in range(${Math.max(1, Math.min(99, b.n | 0))}):`);
-      const inner = blocksToPython(b.body, depth + 1);
-      lines.push(inner || `${pad}    pass`);
-    }
-  }
-  return lines.join("\n");
+/** Each block is one line of real Python. Empty boxes are skipped. */
+export function blocksToPython(list) {
+  return list.filter(Boolean).map((b) => (b.k === "say"
+    ? `print(${JSON.stringify(String(b.text ?? "").slice(0, 60))})`
+    : `${PY_WORD[b.k]}()`)).join("\n");
 }
 
 export const starsFor = (level, used) => (used <= level.par ? 3 : used <= level.par + 2 ? 2 : 1);
@@ -100,11 +89,19 @@ export async function playProgram(level, python) {
   const got = new Set();
   const frames = [];
   let bumped = false;
+  let spokeAtGoal = false;
   const said = [];
   outer:
   for (const ev of events) {
     if (frames.length > 400) break;
-    if (ev.t === "say") { frames.push({ k: "say", text: ev.text, x, y, d }); said.push(ev.text); continue; }
+    if (ev.t === "say") {
+      frames.push({ k: "say", text: ev.text, x, y, d });
+      said.push(ev.text);
+      // A greeting counts only after Pip has reached the requested place.
+      if ((!level.goal?.flag || (grid.flag?.x === x && grid.flag?.y === y)) &&
+          (!level.goal?.stars || got.size === grid.stars.size)) spokeAtGoal = true;
+      continue;
+    }
     const c = ev.cmd;
     if (c.op === "turn") { d = cardinal(startAngle + c.a - 90); frames.push({ k: "turn", x, y, d }); continue; }
     if (c.op !== "line") continue;
@@ -133,6 +130,6 @@ export async function playProgram(level, python) {
   else if (bumped) reason = "bump";
   else if (goal.flag && !atFlag) reason = "short";
   else if (goal.stars && missed > 0) reason = "stars";
-  else if (goal.say && !said.length) reason = "say";
+  else if (goal.say && !spokeAtGoal) reason = "say";
   return { frames, win: !reason, reason, missed, error: result.error, said, final: { x, y, d } };
 }

@@ -12,7 +12,8 @@ export const XP_PER_LEVEL = 250;
 export const SUMMIT_LEVELS = 3;
 
 const DEFAULTS = {
-  welcomed: false, introSeen: false, lang: null,
+  welcomed: false, introSeen: false, introStep: 0, lang: null,
+  firstWord: null,       // First print alias, until the child names their full language
   xp: 0, days: {}, bestStreak: 0, badges: [],
   beach: {},            // Robot Beach level id -> stars
   progress: {},         // Python Peak level id -> stars
@@ -57,7 +58,10 @@ function compiled(key, data) {
 /** The learner's own language, built from their language's pack plus the words they chose. */
 export function customData() {
   const base = presetForLang();
-  if (!me.custom) return base;
+  if (!me.custom) {
+    if (!me.firstWord) return base;
+    return { ...base, words: { ...base.words, ...mergeWords(base.words, { print: me.firstWord }) } };
+  }
   const words = { ...base.words };
   for (const [py, list] of Object.entries(me.custom.words || {})) words[py] = list;
   return { ...base, id: "mine", name: me.custom.name || base.name, native: me.custom.name || base.native, flag: "", words };

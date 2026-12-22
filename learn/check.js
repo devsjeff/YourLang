@@ -3,6 +3,16 @@ import { readFile } from "node:fs/promises";
 import { loadPyodide } from "pyodide";
 import { curriculum } from "./course.js";
 
+for (const dir of ["dist", "dist/play"]) {
+  const html = await readFile(dir + "/index.html", "utf8");
+  assert.match(html, /data-classroom="\/classroom.html"/);
+  assert.match(html, /src="src\/main.js"/);
+  for (const file of ["src/main.js", "src/styles/island.css", "assets/island.webp", "assets/pip.webp"]) {
+    assert.ok((await readFile(dir + "/" + file)).length > 0);
+  }
+}
+assert.match(await readFile("dist/classroom.html", "utf8"), /src="app.js"/);
+
 const data = JSON.parse(await readFile("dist/course.json", "utf8"));
 const files = JSON.parse(await readFile("dist/engine.json", "utf8"));
 const py = await loadPyodide();

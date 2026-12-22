@@ -4,7 +4,7 @@ import { loadPyodide } from "pyodide";
 import { samples } from "./course.js";
 
 await mkdir("dist/python", { recursive: true });
-for (const file of ["index.html", "style.css", "pip.webp", "valley.webp", "worker.js", "logo.svg"]) {
+for (const file of ["style.css", "pip.webp", "valley.webp", "worker.js", "logo.svg"]) {
   await copyFile("learn/" + file, "dist/" + file);
 }
 for (const file of [
@@ -24,11 +24,15 @@ await copyFile("node_modules/@fontsource-variable/plus-jakarta-sans/LICENSE", "d
 await copyFile("assets/fonts/jetbrains-mono-latin.woff2", "dist/mono.woff2");
 await copyFile("assets/fonts/LICENSE-jetbrains-mono.txt", "dist/mono-license.txt");
 
-// The game (index.html, src/, assets/) is plain static files with relative paths: publish it unchanged at /play/.
-await mkdir("dist/play", { recursive: true });
-await copyFile("index.html", "dist/play/index.html");
-await cp("src", "dist/play/src", { recursive: true });
-await cp("assets", "dist/play/assets", { recursive: true });
+// Keep the CPython classroom and its worker together. The game is the homepage.
+await copyFile("learn/index.html", "dist/classroom.html");
+const game = await readFile("index.html", "utf8");
+for (const dir of ["dist", "dist/play"]) {
+  await mkdir(dir, { recursive: true });
+  await writeFile(dir + "/index.html", game.replace("<body>", '<body data-classroom="/classroom.html">'));
+  await cp("src", dir + "/src", { recursive: true });
+  await cp("assets", dir + "/assets", { recursive: true });
+}
 
 // Reuse the same course, drawing commands, translator and grading rules as the local IDE.
 // The sources live in legacy/yourlang; inside Pyodide they are mounted as the `yourlang` package.

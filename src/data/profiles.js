@@ -201,6 +201,18 @@ export default [
    ],
    "go_home": [
     "go home"
+   ],
+   "up": [
+    "up"
+   ],
+   "down": [
+    "down"
+   ],
+   "left": [
+    "left"
+   ],
+   "right": [
+    "right"
    ]
   }
  },
@@ -488,6 +500,18 @@ export default [
    ],
    "go_home": [
     "ghar jao"
+   ],
+   "up": [
+    "upar"
+   ],
+   "down": [
+    "neeche"
+   ],
+   "left": [
+    "baayen"
+   ],
+   "right": [
+    "daayen"
    ]
   }
  },
@@ -776,6 +800,18 @@ export default [
    ],
    "go_home": [
     "घर जाओ"
+   ],
+   "up": [
+    "ऊपर"
+   ],
+   "down": [
+    "नीचे"
+   ],
+   "left": [
+    "बाएँ"
+   ],
+   "right": [
+    "दाएँ"
    ]
   }
  },
@@ -1082,6 +1118,18 @@ export default [
    ],
    "go_home": [
     "ir a casa"
+   ],
+   "up": [
+    "arriba"
+   ],
+   "down": [
+    "abajo"
+   ],
+   "left": [
+    "izquierda"
+   ],
+   "right": [
+    "derecha"
    ]
   }
  },
@@ -1385,6 +1433,18 @@ export default [
    ],
    "go_home": [
     "retour maison"
+   ],
+   "up": [
+    "haut"
+   ],
+   "down": [
+    "bas"
+   ],
+   "left": [
+    "gauche"
+   ],
+   "right": [
+    "droite"
    ]
   }
  },
@@ -1689,6 +1749,18 @@ export default [
    ],
    "go_home": [
     "回家"
+   ],
+   "up": [
+    "上"
+   ],
+   "down": [
+    "下"
+   ],
+   "left": [
+    "左"
+   ],
+   "right": [
+    "右"
    ]
   }
  },
@@ -1971,6 +2043,18 @@ export default [
    ],
    "go_home": [
     "عد للبيت"
+   ],
+   "up": [
+    "أعلى"
+   ],
+   "down": [
+    "أسفل"
+   ],
+   "left": [
+    "يسار"
+   ],
+   "right": [
+    "يمين"
    ]
   }
  },
@@ -2265,6 +2349,18 @@ export default [
    ],
    "go_home": [
     "домой"
+   ],
+   "up": [
+    "вверх"
+   ],
+   "down": [
+    "вниз"
+   ],
+   "left": [
+    "влево"
+   ],
+   "right": [
+    "вправо"
    ]
   }
  }

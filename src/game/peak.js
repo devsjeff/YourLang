@@ -14,7 +14,7 @@ import {
 } from "../lib/store.js";
 import { getLang, t } from "../lib/strings.js";
 import { speak, stopSpeaking } from "../lib/voice.js";
-import { CodeBox, tokensFor } from "./editor.js";
+import { CodeBox, textsIn, tokensFor } from "./editor.js";
 import { badgeRow, codeCard, pip, starRow, topbar } from "./parts.js";
 
 const lessonLang = () => (["hi", "zh"].includes(getLang()) ? getLang() : null);
@@ -54,7 +54,7 @@ export class PeakView {
     stopSpeaking();
     clearInterval(this.timer);
     this.stage = null;
-    if (goHome) app.home("map");
+    if (goHome) app.home(this.free ? "make" : "peak");
   }
 
   top(extra = []) {
@@ -87,8 +87,8 @@ export class PeakView {
   build(code) {
     const v = this.view;
     const profile = this.profile();
-    this.box = new CodeBox({ value: code, words: tokensFor(`${v.starter}\n${v.solution || ""}`, profile), label: t("words") });
-    this.goalsEl = h("ul", { class: "goals" });
+    this.box = new CodeBox({ value: code, words: tokensFor(`${v.starter}\n${v.solution || ""}`, profile), texts: textsIn(v.solution || ""), label: t("words") });
+    this.goalsEl = h("ul", { class: "goals", hidden: true });
     this.setGoals(v.goals.map((label) => ({ label, ok: null, note: "" })));
     this.pipEl = pip("idle", "mini");
     this.hintEl = h("div", { class: "bubble", dir: "auto", hidden: true });
@@ -102,23 +102,22 @@ export class PeakView {
     this.paper = h("div", { class: "paper", hidden: true }, canvas, this.empty);
     this.segOut = h("button", { role: "tab", type: "button", "aria-selected": "true", onclick: () => this.showTab("out") }, t("output"));
     this.segPic = h("button", { role: "tab", type: "button", "aria-selected": "false", onclick: () => this.showTab("pic") }, t("picture"));
-    this.result = h("div", { class: "result" }, h("div", { class: "seg", role: "tablist" }, this.segOut, this.segPic), this.out, this.paper, this.ask);
+    this.result = h("div", { class: "result", hidden: true }, h("div", { class: "seg", role: "tablist" }, this.segOut, this.segPic), this.out, this.paper, this.ask);
     this.stage = new Stage(canvas, this.empty);
 
-    this.runBtn = h("button", { class: "btn gold grow", type: "button", onclick: () => this.runCode() });
+    const asks = /\binput\s*\(/.test(toPython(`${v.starter}\n${v.solution || ""}`, profile));
+    this.runBtn = h("button", { class: `btn gold grow${this.free || asks ? "" : " gone"}`, type: "button", onclick: () => this.runCode() });
     this.setRunLabel(false);
-    this.checkBtn = this.free ? null : h("button", { class: "btn go grow", type: "button", onclick: () => this.check() }, h("span", { html: ico("check") }), t("check"));
+    this.checkBtn = this.free ? null : h("button", { class: "btn go grow big", type: "button", onclick: () => this.check() }, h("span", { html: ico(asks ? "check" : "play") }), t(asks ? "check" : "go"));
     this.hintBtn = this.free ? null : h("button", { class: "btn", type: "button", "aria-label": t("hint"), onclick: () => this.hint() }, h("span", { html: ico("bulb") }));
 
     this.screen.replaceChildren(
-      this.top(this.free ? [] : [
-        h("button", { class: "iconbtn", type: "button", "aria-label": t("story"), html: ico("book"), onclick: () => this.showStory() }),
-        this.readBtn(() => v.task)]),
+      this.top(this.free ? [] : [this.readBtn(() => `${v.story}. ${v.task}`)]),
       h("div", { class: "scroll", id: "lessonScroll" },
         this.free ? null : h("div", { class: "job" }, h("span", { html: ico("flag") }), h("div", { dir: "auto", text: v.task })),
         this.free ? null : this.goalsEl,
         this.hintWrap,
-        h("div", { class: "modebar" }, this.modeToggle()),
+        me.mode === "python" || Object.keys(me.progress).length >= 3 ? h("div", { class: "modebar" }, this.modeToggle()) : null,
         this.box.el,
         this.result),
       this.box.tray,
@@ -151,15 +150,6 @@ export class PeakView {
     if (mode === "python") { this.helpUsedBeforePy = true; confetti(); }
   }
 
-  showStory() {
-    const v = this.view;
-    const mascot = pip("idle", "mini");
-    const s = sheet(h("div", { class: "stack" },
-      h("div", { class: "row" }, mascot, h("h2", { class: "display", text: v.title })),
-      h("div", { class: "bubble big", dir: "auto", text: v.story }),
-      h("div", { class: "row" }, this.readBtn(() => `${v.story}. ${v.task}`), h("button", { class: "btn block grow", onclick: () => s.close() }, t("close")))));
-  }
-
   note(text) {
     this.hintWrap.hidden = false;
     this.hintEl.hidden = false;
@@ -177,6 +167,7 @@ export class PeakView {
   }
 
   clearResult() {
+    this.result.hidden = false;
     this.out.className = "out empty";
     this.out.textContent = t("emptyRun");
     this.ask.hidden = true;
@@ -301,7 +292,7 @@ export class PeakView {
     const report = await grade(this.id, profile, code, lessonLang());
     this.checking = false;
     this.checkBtn.disabled = false;
-    if (report.checks?.length) this.setGoals(report.checks);
+    if (report.checks?.length) { this.setGoals(report.checks); this.goalsEl.hidden = false; }
     if (report.error) this.errorCard(report.error);
     if (report.output) this.write(report.output.endsWith("\n") ? report.output : `${report.output}\n`);
     if (report.strokes?.length) { this.stage.show(report.strokes); this.drew = true; this.showTab("pic"); }

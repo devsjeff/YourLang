@@ -2,14 +2,15 @@
 import { app } from "../app.js";
 import { EXAMPLES, TOPICS, exampleTitle, levelText, topicText } from "../engine/course.js";
 import { configureSound, sfx } from "../lib/sound.js";
-import { h, ico, sheet, toast } from "../lib/dom.js";
+import { h, ico, icon, sheet, toast } from "../lib/dom.js";
 import { LANGS, getLang, langMeta, t } from "../lib/strings.js";
 import {
-  BADGES, DAILY_GOAL, FREE_TOPICS, SUMMIT_LEVELS, XP_PER_LEVEL, beachDone, doneCount, lastWeek, levelsToday, me, peakDone, playerLevel,
+  BADGES, FREE_TOPICS, SUMMIT_LEVELS, XP_PER_LEVEL, beachDone, doneCount, lastWeek, me, peakDone, playerLevel,
   pyCount, resetAll, save, streak, totalStars, xpIntoLevel,
 } from "../lib/store.js";
 import { isLocked } from "./peak.js";
-import { ICON_BEACH, ICON_PEAK, ICON_WORK } from "./intro.js";
+import { ICON_BEACH, ICON_PEAK, ICON_WORK } from "./islands.js";
+import { brand, langSwitch } from "./kit.js";
 import { pip } from "./parts.js";
 import { openParent, openPlus } from "./sheets.js";
 import { openWordsEditor } from "./wordsEditor.js";
@@ -34,7 +35,7 @@ export function nextStep() {
 }
 export const runStep = (s) => (s.kind === "beach" ? app.beach(s.index) : s.kind === "workshop" ? app.workshop(1) : app.lesson(s.id));
 
-// ---------------------------------------------------------------- Adventure
+// ---------------------------------------------------------------- Home
 function node({ label, state, stars = 0, onclick, text }) {
   return h("button", { class: `node ${state}`, type: "button", "aria-label": label, onclick },
     h("span", { class: "dot", html: state === "locked" ? ico("lock") : state === "done" ? ico("check") : "" }, state === "locked" || state === "done" ? null : text),
@@ -42,53 +43,62 @@ function node({ label, state, stars = 0, onclick, text }) {
     h("span", { class: "name", text: label }));
 }
 
-export function mapScreen() {
-  const s = streak();
-  const done = levelsToday();
-  const ratio = Math.min(1, done / DAILY_GOAL);
+/** One big Play button and the three islands. Everything else lives behind "More". */
+export function mapScreen(changeLang) {
   const go = nextStep();
-  const C = 2 * Math.PI * 27;
-  const workshopOpen = !!me.beach.b6 || !!me.custom;
+  const workshopOpen = !!me.beach.b6 || !!me.custom || !!me.firstWord;
   const peakOpen = !!me.custom;
-
-  const topbar = h("div", { class: "row between" },
-    h("span", { class: "chip fire", html: `${ico("flame")}<span>${s}</span>` }),
-    h("span", { class: "chip star", html: `${ico("star")}<span>${totalStars()}</span>` }),
-    me.plus ? h("span", { class: "tag", text: "Plus" }) : h("button", { class: "btn small gold", type: "button", onclick: openPlus }, h("span", { html: ico("crown") }), t("plusTag")));
-
-  const hero = h("div", { class: "hero" }, pip("idle", "hero-pip bob"),
-    h("div", { class: "grow" },
-      h("h1", { class: "display", text: s > 0 ? t("streakDays", { n: s }) : t("hello") }),
-      go ? h("button", { class: "btn go", type: "button", onclick: () => runStep(go) }, h("span", { html: ico("play") }), `${t("continueAdv")}`) : h("p", { class: "muted", text: t("summitDone") }),
-      go ? h("p", { class: "small muted next-label", text: go.label }) : null));
-
-  const goal = h("div", { class: "card goal" },
-    h("div", { class: "ring" },
-      h("div", { class: "ringsvg", html: `<svg viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="27" fill="none" stroke-width="8"/><circle class="bar" cx="32" cy="32" r="27" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - ratio)}"/></svg>` }),
-      h("b", { text: `${Math.min(done, DAILY_GOAL)}/${DAILY_GOAL}` })),
-    h("div", { class: "grow" }, h("b", { text: t("goalTitle") }), h("div", { class: "muted small", text: t("goalCount", { done: Math.min(done, DAILY_GOAL), goal: DAILY_GOAL }) })));
-
-  // Island 1: Robot Beach
   const nextBeach = BEACH.findIndex((l) => !me.beach[l.id]);
-  const beach = h("section", { class: "island beach" },
-    h("div", { class: "banner" }, h("div", { class: "art", html: ICON_BEACH }), h("div", { class: "grow" }, h("h2", { text: t("isl1") }), h("p", { text: t("isl1d") })), h("b", { class: "count", text: `${beachDone()}/${BEACH.length}` })),
-    h("div", { class: "path" }, BEACH.map((lv, i) => node({
-      label: t(`b${i + 1}t`), text: String(i + 1), stars: me.beach[lv.id] || 0,
-      state: me.beach[lv.id] ? "done" : i === nextBeach ? "next" : "open", onclick: () => app.beach(i),
-    }))));
 
-  // Island 2: Word Workshop
-  const workshop = h("section", { class: `island work${workshopOpen ? "" : " locked"}` },
-    h("div", { class: "banner" }, h("div", { class: "art", html: ICON_WORK }), h("div", { class: "grow" }, h("h2", { text: t("isl2") }), h("p", { text: workshopOpen ? t("isl2d") : t("wsLocked") })),
-      me.custom ? h("b", { class: "count", html: ico("check") }) : (workshopOpen ? null : h("span", { class: "lockico", html: ico("lock") }))),
-    workshopOpen ? h("div", { class: "wsbody" },
-      me.custom
-        ? h("div", { class: "mylang" }, h("div", { class: "lang-badge", style: `background:${me.custom.color}`, text: ([...me.custom.name][0] || "?").toUpperCase() }),
-          h("div", { class: "grow" }, h("b", { text: me.custom.name }), h("div", { class: "small muted", text: t("myLangSub") })),
-          h("button", { class: "btn small", type: "button", onclick: () => app.workshop(2) }, h("span", { html: ico("pencil") }), t("myWords")))
-        : h("button", { class: "btn go block", type: "button", onclick: () => app.workshop(1) }, h("span", { html: ico("wand") }), t("wTitle"))) : null);
+  const levels = h("div", { class: "path home-levels", hidden: true }, BEACH.map((lv, i) => node({
+    label: t(`b${i + 1}t`), text: String(i + 1), stars: me.beach[lv.id] || 0,
+    state: me.beach[lv.id] ? "done" : i === nextBeach ? "next" : "open", onclick: () => app.beach(i),
+  })));
 
-  // Island 3: Python Peak
+  const island = (cls, art, title, count, open, onclick, attrs = {}) => h("button", {
+    class: `home-isle ${cls}${open ? "" : " locked"}`, type: "button", onclick, ...attrs,
+  }, h("span", { class: "art", html: art }), h("b", { text: title }),
+  h("span", { class: "count" }, open ? count : h("span", { html: ico("lock") })));
+
+  const beach = island("beach", ICON_BEACH, t("isl1"), `${beachDone()}/${BEACH.length}`, true, (e) => {
+    levels.hidden = !levels.hidden;
+    e.currentTarget.setAttribute("aria-expanded", String(!levels.hidden));
+    sfx.click();
+  }, { "aria-expanded": "false" });
+  const work = island("work", ICON_WORK, t("isl2"), me.custom ? h("span", { html: ico("check") }) : h("span", { html: ico("next") }), workshopOpen,
+    () => (workshopOpen ? app.workshop(1) : toast(t("wsLocked"))));
+  const peak = island("peak", ICON_PEAK, t("isl3"), `${peakDone()}/40`, peakOpen,
+    () => (peakOpen ? app.home("peak") : toast(t("peakLocked2"))));
+
+  return h("div", { class: "island-game home" },
+    h("header", { class: "is-top" }, brand(), langSwitch(changeLang)),
+    h("main", { class: "is-main" },
+      h("div", { class: "home-hero" },
+        h("img", { src: "assets/pip.webp", alt: "" }),
+        h("h1", { text: go ? t("homeTitle") : t("summitDone") }),
+        go ? h("button", { class: "is-run home-play", type: "button", onclick: () => runStep(go) }, icon("play"), t("playNow")) : null,
+        go ? h("p", { class: "is-tip", text: go.label }) : null),
+      h("div", { class: "home-isles" }, beach, levels, work, peak),
+      h("button", { class: "home-more", type: "button", onclick: openMore }, t("more"))));
+}
+
+/** The grown-up and extra things, one tap away. */
+function openMore() {
+  const row = (label, iconName, onclick) => h("button", { class: "item", type: "button", onclick: () => { s.close(); onclick(); } },
+    h("span", { html: ico(iconName) }), h("span", { class: "k", text: label }), h("span", { html: ico("next"), "data-i": "next" }));
+  const s = sheet(h("div", { class: "stack" },
+    h("div", { class: "list" },
+      row(t("tabStars"), "star", () => app.home("stars")),
+      row(t("tabMake"), "wand", () => app.home("make")),
+      row(t("tabMe"), "person", () => app.home("me")),
+      row(t("introAgain"), "play", () => app.intro()),
+      document.body.dataset.classroom ? row(t("classroom"), "code", () => location.assign(document.body.dataset.classroom)) : null),
+    h("button", { class: "btn block", type: "button", onclick: () => s.close() }, t("close"))));
+}
+
+// ---------------------------------------------------------------- Python Peak
+export function peakScreen() {
+  const go = nextStep();
   const summit = h("div", { class: "summit" }, h("b", { text: t("summit") }), h("span", { text: `${t("summitText", { n: SUMMIT_LEVELS })} (${Math.min(pyCount(), SUMMIT_LEVELS)}/${SUMMIT_LEVELS})` }),
     h("div", { class: "bar" }, h("i", { style: `width:${Math.min(100, (pyCount() / SUMMIT_LEVELS) * 100)}%` })));
   const topics = TOPICS.map((topic) => {
@@ -109,15 +119,7 @@ export function mapScreen() {
         });
       })));
   });
-  const peak = h("section", { class: `island peak${peakOpen ? "" : " locked"}` },
-    h("div", { class: "banner" }, h("div", { class: "art", html: ICON_PEAK }), h("div", { class: "grow" }, h("h2", { text: t("isl3") }), h("p", { text: peakOpen ? t("isl3d") : t("peakLocked2") })),
-      peakOpen ? h("b", { class: "count", text: `${peakDone()}/40` }) : h("span", { class: "lockico", html: ico("lock") })),
-    peakOpen ? [summit, ...topics] : null);
-
-  const upsell = me.plus ? null : h("div", { class: "upsell" }, h("h3", { text: t("plusTitle") }), h("p", { text: t("plusLead") }),
-    h("button", { class: "btn gold block", type: "button", onclick: openPlus }, h("span", { html: ico("crown") }), t("trial")));
-
-  return h("div", { class: "scroll" }, topbar, hero, goal, beach, workshop, peak, upsell);
+  return h("div", { class: "scroll" }, summit, ...topics);
 }
 
 // ---------------------------------------------------------------- Make
@@ -163,7 +165,7 @@ export function meScreen(changeLang) {
     me.plus ? null : h("button", { class: "btn gold block", type: "button", onclick: openPlus }, h("span", { html: ico("crown") }), t("plusTitle")),
     h("div", { class: "list" },
       link(t("appLang"), "globe", langMeta().native, () => pickLanguage(changeLang)),
-      link(t("myWords"), "code", me.custom?.name || "", () => (me.custom ? openWordsEditor(() => app.refresh()) : toast(t("wsLocked")))),
+      link(t("myWords"), "code", me.custom?.name || me.firstWord || "", () => (me.custom ? openWordsEditor(() => app.refresh()) : me.firstWord || me.beach.b6 ? app.workshop(1) : toast(t("wsLocked")))),
       toggle(t("sound"), "speaker", me.sound, (v) => { me.sound = v; configureSound({ on: v }); save(); if (v) sfx.pop(); }),
       toggle(t("voice"), "book", me.voice, (v) => { me.voice = v; save(); }),
       toggle(t("dark"), "moon", document.documentElement.dataset.theme === "night", (v) => { me.dark = v; save(); document.documentElement.dataset.theme = v ? "night" : "day"; }),

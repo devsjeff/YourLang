@@ -663,6 +663,26 @@ export default {
    "py": "go_home",
    "cat": "drawing",
    "desc": "jump back to the middle, facing up"
+  },
+  {
+   "py": "up",
+   "cat": "drawing",
+   "desc": "Move one square up"
+  },
+  {
+   "py": "down",
+   "cat": "drawing",
+   "desc": "Move one square down"
+  },
+  {
+   "py": "left",
+   "cat": "drawing",
+   "desc": "Move one square left"
+  },
+  {
+   "py": "right",
+   "cat": "drawing",
+   "desc": "Move one square right"
   }
  ]
 };

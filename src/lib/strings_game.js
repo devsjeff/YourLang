@@ -1,3 +1,4 @@
+import "./strings_island.js";
 // The words of the adventure: the intro, Robot Beach, Word Workshop and Python Peak.
 // English, Hindi, Hinglish and Chinese are complete. Other languages fall back to English
 // for anything missing here (strings.js has their menu, paywall and settings text).
@@ -7,14 +8,6 @@ const en = {
   blocksUsed: "{n} blocks used", perfect: "Perfect!",
   tabMap: "Adventure",
   skip: "Skip", next2: "Next", startAdv: "Start the adventure!",
-  // intro
-  i1Title: "Hi! I'm Pip!", i1Text: "I'm a robot parrot. I can do almost anything... but only if you tell me exactly what to do.",
-  i1Btn: "Say hi to Pip", i1Reply: "Squawk! Hello, friend!",
-  i2Title: "Computers follow steps", i2Text: "Tell me steps one by one and I'll do them in order. A list of steps is a program. Making programs is called coding!",
-  i2Btn: "Run the steps", i2Done: "Look! I did every step, in order.",
-  i3Title: "Computers need words", i3Text: "People talk in words. Computers do too! A set of words is a language. Tap the card to see one command in different languages.",
-  i3Cmd: "Show a message", i3Python: "Python says", i3Tap: "Tap me!", i3Yours: "You can pick YOUR word!",
-  i4Title: "Your adventure", i4Text: "Three islands are waiting for you.",
   isl1: "Robot Beach", isl1d: "Drag blocks to guide Pip",
   isl2: "Word Workshop", isl2d: "Invent your own coding words",
   isl3: "Python Peak", isl3d: "Real Python, in your words",
@@ -23,23 +16,14 @@ const en = {
   go: "Go!", blkReset: "Reset", peek: "Peek at the code", peekTitle: "Your blocks are really code!",
   peekMine: "In {lang}", peekPy: "In Python", peekText: "Blocks are a friendly way to write code. Python is the real thing.",
   trash: "Drop here to delete", maxBlocks: "{used}/{max} blocks", tooMany: "Too many blocks! Try Repeat.",
-  bump: "Oops! Pip bumped into something.", short: "Pip didn't reach the flag.", missedStars: "Pip missed {n} star(s).", noSay: "Pip needs to say it.",
+  bump: "Oops! Pip bumped into something.", short: "Pip didn't reach the flag.", missedStars: "Pip missed {n} star(s).", noSay: "Make Pip speak after reaching the flag.",
   emptyProg: "Add some blocks first!", tapAdd: "Tap a block to add it, or drag it.", delBlock: "Remove block",
   beachN: "Level {n}", beachDone: "Robot Beach complete!", beachDoneText: "You can code! Next: invent your own coding words.",
   toWorkshop: "To the Word Workshop", replay: "Play again", sayText: "Hello",
-  b1t: "First steps", b1: "Get Pip to the flag! Tap Walk to add steps, then press Go.",
-  b2t: "Turn around", b2: "Pip can turn too. Mix Walk and Turn right to reach the flag.",
-  b3t: "Rocky road", b3: "Rocks block the way! Walk around them to reach the flag.",
-  b4t: "Repeat it!", b4: "That's a lot of walking. Use Repeat so Pip walks far with only 3 blocks!",
-  b5t: "Staircase", b5: "Climb the stairs: walk, turn left, walk, turn right... again and again. Use Repeat!",
-  b6t: "Star hunt", b6: "Collect all 3 stars. Pip picks up a star by walking over it.",
-  b7t: "Square dance", b7: "Walk round the rocks and grab every star. Hint: the same moves, again and again!",
-  b8t: "Say hello", b8: "Walk to the flag, then make Pip say Hello! The Say block makes Pip talk.",
   // workshop
   wTitle: "Word Workshop", wStep: "Step {n} of 4",
-  w1Title: "The secret code", w1Text: "Every block you used is really a word of Python. Tap Decode to see!", w1Btn: "Decode!",
-  w1After: "These are Python's words. Programmers all over the world use them... but in YOUR language you can choose any words you like!",
-  w2Title: "Name your commands", w2Text: "Pick your own word for each command. Python still understands: it translates for you!",
+  w1Title: "The secret code", w1Text: "Each block turns into a line of code. Tap Decode to see how!", w1Btn: "Decode!",
+  w2Title: "Name your commands", w2Text: "Choose a word for each action. YourLang translates your words into Python.",
   cmdforward: "Walk forward", cmdturn_left: "Turn left", cmdturn_right: "Turn right", cmdprint: "Say something",
   yourWord: "Your word", ideas: "Ideas", wordOk: "Looks good!",
   errEmpty: "Type a word first.", errBad: "A word can't have quotes, # or a backslash.", errDigit: "A word can't start with a number.",
@@ -66,43 +50,26 @@ const en = {
   levelN: "Level {n}", stars3: "{n} of 3 stars",
   myLang: "My language", myLangSub: "Your own coding words",
   restart: "Start the adventure again", restartAsk: "Go back to the very beginning? Your stars stay.",
-  introAgain: "Watch the intro again",
 };
 
 const hi = {
   blocksUsed: "{n} ब्लॉक इस्तेमाल हुए", perfect: "बिल्कुल सही!",
   tabMap: "सफ़र",
   skip: "छोड़ो", next2: "आगे", startAdv: "सफ़र शुरू करो!",
-  i1Title: "नमस्ते! मैं पिप हूँ!", i1Text: "मैं एक रोबोट तोता हूँ। मैं लगभग सब कुछ कर सकता हूँ... बस तुम्हें मुझे ठीक-ठीक बताना होगा कि क्या करना है।",
-  i1Btn: "पिप को नमस्ते कहो", i1Reply: "टें-टें! नमस्ते दोस्त!",
-  i2Title: "कंप्यूटर कदम-कदम चलता है", i2Text: "मुझे एक-एक करके कदम बताओ, मैं उन्हें क्रम से करूँगा। कदमों की सूची को प्रोग्राम कहते हैं। प्रोग्राम बनाना ही कोडिंग है!",
-  i2Btn: "कदम चलाओ", i2Done: "देखो! मैंने हर कदम क्रम से किया।",
-  i3Title: "कंप्यूटर को शब्द चाहिए", i3Text: "इंसान शब्दों में बात करते हैं। कंप्यूटर भी! शब्दों के समूह को भाषा कहते हैं। कार्ड को छुओ और एक ही कमांड अलग-अलग भाषाओं में देखो।",
-  i3Cmd: "संदेश दिखाओ", i3Python: "Python कहता है", i3Tap: "मुझे छुओ!", i3Yours: "तुम अपना शब्द चुन सकते हो!",
-  i4Title: "तुम्हारा सफ़र", i4Text: "तीन द्वीप तुम्हारा इंतज़ार कर रहे हैं।",
   isl1: "रोबोट बीच", isl1d: "ब्लॉक खींचकर पिप को रास्ता दिखाओ",
   isl2: "शब्द कार्यशाला", isl2d: "कोडिंग के अपने शब्द बनाओ",
   isl3: "Python पर्वत", isl3d: "असली Python, तुम्हारे शब्दों में",
-  blkStart: "जब मैं Go दबाऊँ", blkWalk: "चलो", blkLeft: "बाएँ मुड़ो", blkRight: "दाएँ मुड़ो", blkRepeat: "दोहराओ", blkSay: "बोलो", blkTimes: "बार",
+  blkStart: "जब मैं चलो! दबाऊँ", blkWalk: "चलो", blkLeft: "बाएँ मुड़ो", blkRight: "दाएँ मुड़ो", blkRepeat: "दोहराओ", blkSay: "बोलो", blkTimes: "बार",
   go: "चलो!", blkReset: "फिर से", peek: "कोड झाँको", peekTitle: "तुम्हारे ब्लॉक असल में कोड हैं!",
   peekMine: "{lang} में", peekPy: "Python में", peekText: "ब्लॉक कोड लिखने का आसान तरीका है। Python असली चीज़ है।",
   trash: "मिटाने के लिए यहाँ छोड़ो", maxBlocks: "{used}/{max} ब्लॉक", tooMany: "बहुत ज़्यादा ब्लॉक! दोहराओ आज़माओ।",
-  bump: "अरे! पिप किसी चीज़ से टकरा गया।", short: "पिप झंडे तक नहीं पहुँचा।", missedStars: "पिप के {n} तारे छूट गए।", noSay: "पिप को बोलना है।",
+  bump: "अरे! पिप किसी चीज़ से टकरा गया।", short: "पिप झंडे तक नहीं पहुँचा।", missedStars: "पिप के {n} तारे छूट गए।", noSay: "झंडे पर पहुँचने के बाद पिप से बुलवाओ।",
   emptyProg: "पहले कुछ ब्लॉक जोड़ो!", tapAdd: "ब्लॉक को छुओ या खींचो।", delBlock: "ब्लॉक हटाओ",
   beachN: "लेवल {n}", beachDone: "रोबोट बीच पूरा!", beachDoneText: "तुम कोड कर सकते हो! अब कोडिंग के अपने शब्द बनाओ।",
   toWorkshop: "शब्द कार्यशाला चलो", replay: "फिर खेलो", sayText: "नमस्ते",
-  b1t: "पहले कदम", b1: "पिप को झंडे तक पहुँचाओ! चलो ब्लॉक छुओ और फिर चलो! दबाओ।",
-  b2t: "मुड़कर देखो", b2: "पिप मुड़ भी सकता है। चलो और दाएँ मुड़ो मिलाकर झंडे तक पहुँचो।",
-  b3t: "पथरीला रास्ता", b3: "पत्थर रास्ता रोक रहे हैं! उनके चारों ओर से जाकर झंडे तक पहुँचो।",
-  b4t: "दोहराओ!", b4: "बहुत चलना पड़ रहा है। दोहराओ से सिर्फ़ 3 ब्लॉक में पिप को दूर तक चलाओ!",
-  b5t: "सीढ़ियाँ", b5: "सीढ़ियाँ चढ़ो: चलो, बाएँ मुड़ो, चलो, दाएँ मुड़ो... बार-बार। दोहराओ इस्तेमाल करो!",
-  b6t: "तारों की खोज", b6: "तीनों तारे इकट्ठा करो। पिप तारे पर चलकर उसे उठा लेता है।",
-  b7t: "चौकोर नाच", b7: "पत्थरों के चारों ओर घूमो और हर तारा लो। इशारा: वही चालें बार-बार!",
-  b8t: "नमस्ते बोलो", b8: "झंडे तक चलो, फिर पिप से नमस्ते बुलवाओ! बोलो ब्लॉक पिप को बोलना सिखाता है।",
   wTitle: "शब्द कार्यशाला", wStep: "कदम {n}/4",
-  w1Title: "गुप्त कोड", w1Text: "तुमने जो भी ब्लॉक इस्तेमाल किया, वह असल में Python का एक शब्द है। डिकोड दबाकर देखो!", w1Btn: "डिकोड!",
-  w1After: "ये Python के शब्द हैं। दुनिया भर के प्रोग्रामर इन्हें इस्तेमाल करते हैं... लेकिन तुम अपनी भाषा में अपने मनपसंद शब्द चुन सकते हो!",
-  w2Title: "अपने कमांड को नाम दो", w2Text: "हर कमांड के लिए अपना शब्द चुनो। Python फिर भी समझ लेगा: वह तुम्हारे लिए अनुवाद कर देता है!",
+  w1Title: "गुप्त कोड", w1Text: "हर ब्लॉक कोड की एक लाइन बन जाता है। डिकोड दबाकर देखो!", w1Btn: "डिकोड!",
+  w2Title: "अपने कमांड को नाम दो", w2Text: "हर काम के लिए अपना शब्द चुनो। YourLang उसे Python में बदलेगा।",
   cmdforward: "आगे चलो", cmdturn_left: "बाएँ मुड़ो", cmdturn_right: "दाएँ मुड़ो", cmdprint: "कुछ बोलो",
   yourWord: "तुम्हारा शब्द", ideas: "सुझाव", wordOk: "बढ़िया!",
   errEmpty: "पहले एक शब्द लिखो।", errBad: "शब्द में कोट, # या बैकस्लैश नहीं हो सकता।", errDigit: "शब्द अंक से शुरू नहीं हो सकता।",
@@ -127,43 +94,26 @@ const hi = {
   levelN: "लेवल {n}", stars3: "3 में से {n} तारे",
   myLang: "मेरी भाषा", myLangSub: "कोडिंग के तुम्हारे अपने शब्द",
   restart: "सफ़र फिर से शुरू करो", restartAsk: "बिल्कुल शुरुआत में लौटें? तुम्हारे तारे बने रहेंगे।",
-  introAgain: "शुरुआत फिर देखो",
 };
 
 const hn = {
   blocksUsed: "{n} blocks use hue", perfect: "Bilkul sahi!",
   tabMap: "Safar",
   skip: "Chhodo", next2: "Aage", startAdv: "Safar shuru karo!",
-  i1Title: "Namaste! Main Pip hoon!", i1Text: "Main ek robot tota hoon. Main lagbhag sab kuch kar sakta hoon... bas tumhe mujhe theek-theek batana hoga ki kya karna hai.",
-  i1Btn: "Pip ko namaste bolo", i1Reply: "Tain-tain! Namaste dost!",
-  i2Title: "Computer kadam-kadam chalta hai", i2Text: "Mujhe ek-ek karke kadam batao, main unhe kram se karunga. Kadmon ki list ko program kehte hain. Program banana hi coding hai!",
-  i2Btn: "Kadam chalao", i2Done: "Dekho! Maine har kadam kram se kiya.",
-  i3Title: "Computer ko shabd chahiye", i3Text: "Insaan shabdon mein baat karte hain. Computer bhi! Shabdon ke group ko bhasha kehte hain. Card ko chhuo aur ek hi command alag-alag bhashaon mein dekho.",
-  i3Cmd: "Message dikhao", i3Python: "Python kehta hai", i3Tap: "Mujhe chhuo!", i3Yours: "Tum apna shabd chun sakte ho!",
-  i4Title: "Tumhara safar", i4Text: "Teen dweep tumhara intezaar kar rahe hain.",
   isl1: "Robot Beach", isl1d: "Blocks kheenchkar Pip ko raasta dikhao",
   isl2: "Shabd Workshop", isl2d: "Coding ke apne shabd banao",
   isl3: "Python Parvat", isl3d: "Asli Python, tumhare shabdon mein",
-  blkStart: "Jab main Go dabaun", blkWalk: "Chalo", blkLeft: "Baayen mudo", blkRight: "Daayen mudo", blkRepeat: "Dohrao", blkSay: "Bolo", blkTimes: "baar",
+  blkStart: "Jab main Chalo dabaun", blkWalk: "Chalo", blkLeft: "Baayen mudo", blkRight: "Daayen mudo", blkRepeat: "Dohrao", blkSay: "Bolo", blkTimes: "baar",
   go: "Chalo!", blkReset: "Phir se", peek: "Code jhaanko", peekTitle: "Tumhare blocks asal mein code hain!",
   peekMine: "{lang} mein", peekPy: "Python mein", peekText: "Blocks code likhne ka aasan tareeka hain. Python asli cheez hai.",
   trash: "Hatane ke liye yahan chhodo", maxBlocks: "{used}/{max} blocks", tooMany: "Bahut zyada blocks! Dohrao try karo.",
-  bump: "Arre! Pip kisi cheez se takra gaya.", short: "Pip jhande tak nahi pahuncha.", missedStars: "Pip ke {n} taare chhoot gaye.", noSay: "Pip ko bolna hai.",
+  bump: "Arre! Pip kisi cheez se takra gaya.", short: "Pip jhande tak nahi pahuncha.", missedStars: "Pip ke {n} taare chhoot gaye.", noSay: "Jhande par pahunchne ke baad Pip se bulwao.",
   emptyProg: "Pehle kuch blocks jodo!", tapAdd: "Block ko chhuo ya kheencho.", delBlock: "Block hatao",
   beachN: "Level {n}", beachDone: "Robot Beach poora!", beachDoneText: "Tum code kar sakte ho! Ab coding ke apne shabd banao.",
   toWorkshop: "Shabd Workshop chalo", replay: "Phir khelo", sayText: "Namaste",
-  b1t: "Pehle kadam", b1: "Pip ko jhande tak pahunchao! Chalo block chhuo aur phir Chalo! dabao.",
-  b2t: "Mudkar dekho", b2: "Pip mud bhi sakta hai. Chalo aur Daayen mudo milakar jhande tak pahuncho.",
-  b3t: "Pathreela raasta", b3: "Patthar raasta rok rahe hain! Unke chaaron taraf se jakar jhande tak pahuncho.",
-  b4t: "Dohrao!", b4: "Bahut chalna pad raha hai. Dohrao se sirf 3 blocks mein Pip ko door tak chalao!",
-  b5t: "Seedhiyan", b5: "Seedhiyan chadho: chalo, baayen mudo, chalo, daayen mudo... baar-baar. Dohrao use karo!",
-  b6t: "Taaron ki khoj", b6: "Teeno taare ikatthe karo. Pip taare par chalkar use utha leta hai.",
-  b7t: "Chaukor naach", b7: "Pattharon ke chaaron taraf ghumo aur har taara lo. Ishara: wahi chaalen baar-baar!",
-  b8t: "Namaste bolo", b8: "Jhande tak chalo, phir Pip se namaste bulwao! Bolo block Pip ko bolna sikhata hai.",
   wTitle: "Shabd Workshop", wStep: "Kadam {n}/4",
-  w1Title: "Gupt code", w1Text: "Tumne jo bhi block use kiya, wo asal mein Python ka ek shabd hai. Decode dabakar dekho!", w1Btn: "Decode!",
-  w1After: "Ye Python ke shabd hain. Duniya bhar ke programmer inhe use karte hain... lekin tum apni bhasha mein apne pasandida shabd chun sakte ho!",
-  w2Title: "Apne commands ko naam do", w2Text: "Har command ke liye apna shabd chuno. Python phir bhi samajh lega: wo tumhare liye anuvaad kar deta hai!",
+  w1Title: "Gupt code", w1Text: "Har block code ki ek line ban jaata hai. Decode dabakar dekho!", w1Btn: "Decode!",
+  w2Title: "Apne commands ko naam do", w2Text: "Har kaam ke liye apna shabd chuno. YourLang use Python mein badlega.",
   cmdforward: "Aage chalo", cmdturn_left: "Baayen mudo", cmdturn_right: "Daayen mudo", cmdprint: "Kuch bolo",
   yourWord: "Tumhara shabd", ideas: "Sujhaav", wordOk: "Badhiya!",
   errEmpty: "Pehle ek shabd likho.", errBad: "Shabd mein quote, # ya backslash nahi ho sakta.", errDigit: "Shabd number se shuru nahi ho sakta.",
@@ -188,20 +138,12 @@ const hn = {
   levelN: "Level {n}", stars3: "3 mein se {n} taare",
   myLang: "Meri bhasha", myLangSub: "Coding ke tumhare apne shabd",
   restart: "Safar phir se shuru karo", restartAsk: "Bilkul shuruaat par wapas jaaye? Tumhare taare bane rahenge.",
-  introAgain: "Shuruaat phir dekho",
 };
 
 const zh = {
   blocksUsed: "用了 {n} 块积木", perfect: "完美！",
   tabMap: "冒险",
   skip: "跳过", next2: "下一步", startAdv: "开始冒险！",
-  i1Title: "你好！我是皮普！", i1Text: "我是一只机器鹦鹉。我几乎什么都能做……但你得准确地告诉我该做什么。",
-  i1Btn: "跟皮普打招呼", i1Reply: "嘎！你好呀，朋友！",
-  i2Title: "电脑一步一步做事", i2Text: "把步骤一条一条告诉我，我会按顺序去做。一串步骤就叫程序。编写程序就叫编程！",
-  i2Btn: "运行这些步骤", i2Done: "看！我按顺序做完了每一步。",
-  i3Title: "电脑需要词语", i3Text: "人用词语交流，电脑也是！一组词语就是一种语言。点一点卡片，看看同一个命令在不同语言里怎么说。",
-  i3Cmd: "显示一条消息", i3Python: "Python 说", i3Tap: "点我！", i3Yours: "你可以选自己的词！",
-  i4Title: "你的冒险", i4Text: "三座岛屿正在等你。",
   isl1: "机器人海滩", isl1d: "拖动积木，带皮普前进",
   isl2: "词语工坊", isl2d: "发明你自己的编程词语",
   isl3: "Python 山峰", isl3d: "真正的 Python，用你的词语",
@@ -209,22 +151,13 @@ const zh = {
   go: "出发！", blkReset: "重来", peek: "偷看代码", peekTitle: "你的积木其实就是代码！",
   peekMine: "用{lang}", peekPy: "用 Python", peekText: "积木是写代码的友好方式。Python 才是真家伙。",
   trash: "拖到这里删除", maxBlocks: "{used}/{max} 块积木", tooMany: "积木太多了！试试“重复”。",
-  bump: "哎呀！皮普撞到东西了。", short: "皮普没有走到旗子那里。", missedStars: "皮普漏了 {n} 颗星星。", noSay: "皮普需要说话。",
+  bump: "哎呀！皮普撞到东西了。", short: "皮普没有走到旗子那里。", missedStars: "皮普漏了 {n} 颗星星。", noSay: "先走到旗子那里，再让皮普说话。",
   emptyProg: "先加几块积木吧！", tapAdd: "点一下积木添加，或者拖动它。", delBlock: "删除积木",
   beachN: "第 {n} 关", beachDone: "机器人海滩通关！", beachDoneText: "你会编程啦！下一步：发明你自己的编程词语。",
   toWorkshop: "去词语工坊", replay: "再玩一次", sayText: "你好",
-  b1t: "第一步", b1: "带皮普走到旗子那里！点“前进”添加步骤，再按“出发”。",
-  b2t: "转个弯", b2: "皮普还会转弯。把“前进”和“右转”搭配起来，走到旗子那里。",
-  b3t: "石头路", b3: "石头挡住了路！绕过它们，走到旗子那里。",
-  b4t: "重复！", b4: "走太多步了。用“重复”，只要 3 块积木就能让皮普走很远！",
-  b5t: "楼梯", b5: "爬楼梯：前进、左转、前进、右转……一遍又一遍。用“重复”！",
-  b6t: "找星星", b6: "收集全部 3 颗星星。皮普走过星星就会捡起来。",
-  b7t: "方块舞", b7: "绕过石头，拿到每一颗星星。提示：同样的动作，一遍又一遍！",
-  b8t: "说你好", b8: "走到旗子那里，再让皮普说“你好”！“说”积木能让皮普开口。",
   wTitle: "词语工坊", wStep: "第 {n} 步，共 4 步",
-  w1Title: "秘密代码", w1Text: "你用过的每一块积木，其实都是 Python 的一个词。点“解码”看看吧！", w1Btn: "解码！",
-  w1After: "这些就是 Python 的词语。全世界的程序员都在用……但在你自己的语言里，你可以选任何喜欢的词！",
-  w2Title: "给命令起名字", w2Text: "为每个命令选一个你自己的词。Python 照样看得懂：它会替你翻译！",
+  w1Title: "秘密代码", w1Text: "每块积木都能变成一行代码。点“解码”看看吧！", w1Btn: "解码！",
+  w2Title: "给命令起名字", w2Text: "为每个动作选一个词。YourLang 会帮你翻译成 Python。",
   cmdforward: "向前走", cmdturn_left: "向左转", cmdturn_right: "向右转", cmdprint: "说点什么",
   yourWord: "你的词", ideas: "点子", wordOk: "不错！",
   errEmpty: "先输入一个词。", errBad: "词里不能有引号、# 或反斜杠。", errDigit: "词不能以数字开头。",
@@ -249,7 +182,6 @@ const zh = {
   levelN: "第 {n} 关", stars3: "{n}/3 颗星",
   myLang: "我的语言", myLangSub: "你自己的编程词语",
   restart: "重新开始冒险", restartAsk: "回到最开始吗？你的星星会保留。",
-  introAgain: "再看一遍开场",
 };
 
 addStrings("en", en);
@@ -258,7 +190,43 @@ addStrings("hn", hn);
 addStrings("zh", zh);
 
 // A few essentials for the other four languages, so the main buttons make sense.
-addStrings("es", { tabMap: "Aventura", blkStart: "Al pulsar Ir", blkWalk: "Avanzar", blkLeft: "Girar izquierda", blkRight: "Girar derecha", blkRepeat: "Repetir", blkSay: "Decir", blkTimes: "veces", go: "¡Ir!", blkReset: "Reiniciar", skip: "Saltar", next2: "Siguiente", isl1: "Playa Robot", isl2: "Taller de Palabras", isl3: "Pico Python", i1Title: "¡Hola! ¡Soy Pip!", startAdv: "¡Empieza la aventura!", sayText: "Hola", viewWords: "Mis palabras", viewPython: "Python" });
-addStrings("fr", { tabMap: "Aventure", blkStart: "Quand j'appuie sur Go", blkWalk: "Avancer", blkLeft: "Tourner à gauche", blkRight: "Tourner à droite", blkRepeat: "Répéter", blkSay: "Dire", blkTimes: "fois", go: "Go !", blkReset: "Recommencer", skip: "Passer", next2: "Suivant", isl1: "Plage Robot", isl2: "Atelier des Mots", isl3: "Pic Python", i1Title: "Salut ! Je suis Pip !", startAdv: "Commence l'aventure !", sayText: "Bonjour", viewWords: "Mes mots", viewPython: "Python" });
-addStrings("ar", { tabMap: "المغامرة", blkStart: "عند الضغط على انطلق", blkWalk: "تقدّم", blkLeft: "انعطف يسارًا", blkRight: "انعطف يمينًا", blkRepeat: "كرّر", blkSay: "قل", blkTimes: "مرات", go: "انطلق!", blkReset: "من جديد", skip: "تخطَّ", next2: "التالي", isl1: "شاطئ الروبوت", isl2: "ورشة الكلمات", isl3: "قمة بايثون", i1Title: "مرحبًا! أنا بيب!", startAdv: "ابدأ المغامرة!", sayText: "مرحبًا", viewWords: "كلماتي", viewPython: "Python" });
-addStrings("ru", { tabMap: "Приключение", blkStart: "Когда нажму «Вперёд»", blkWalk: "Иди", blkLeft: "Поверни налево", blkRight: "Поверни направо", blkRepeat: "Повтори", blkSay: "Скажи", blkTimes: "раз", go: "Вперёд!", blkReset: "Сначала", skip: "Пропустить", next2: "Дальше", isl1: "Пляж роботов", isl2: "Мастерская слов", isl3: "Пик Python", i1Title: "Привет! Я Пип!", startAdv: "Начать приключение!", sayText: "Привет", viewWords: "Мои слова", viewPython: "Python" });
+addStrings("es", { tabMap: "Aventura", blkStart: "Al pulsar Ir", blkWalk: "Avanzar", blkLeft: "Girar izquierda", blkRight: "Girar derecha", blkRepeat: "Repetir", blkSay: "Decir", blkTimes: "veces", go: "¡Ir!", blkReset: "Reiniciar", skip: "Saltar", next2: "Siguiente", isl1: "Playa Robot", isl2: "Taller de Palabras", isl3: "Pico Python", startAdv: "¡Empieza la aventura!", sayText: "Hola", viewWords: "Mis palabras", viewPython: "Python" });
+addStrings("fr", { tabMap: "Aventure", blkStart: "Quand j'appuie sur Go", blkWalk: "Avancer", blkLeft: "Tourner à gauche", blkRight: "Tourner à droite", blkRepeat: "Répéter", blkSay: "Dire", blkTimes: "fois", go: "Go !", blkReset: "Recommencer", skip: "Passer", next2: "Suivant", isl1: "Plage Robot", isl2: "Atelier des Mots", isl3: "Pic Python", startAdv: "Commence l'aventure !", sayText: "Bonjour", viewWords: "Mes mots", viewPython: "Python" });
+addStrings("ar", { tabMap: "المغامرة", blkStart: "عند الضغط على انطلق", blkWalk: "تقدّم", blkLeft: "انعطف يسارًا", blkRight: "انعطف يمينًا", blkRepeat: "كرّر", blkSay: "قل", blkTimes: "مرات", go: "انطلق!", blkReset: "من جديد", skip: "تخطَّ", next2: "التالي", isl1: "شاطئ الروبوت", isl2: "ورشة الكلمات", isl3: "قمة بايثون", startAdv: "ابدأ المغامرة!", sayText: "مرحبًا", viewWords: "كلماتي", viewPython: "Python" });
+addStrings("ru", { tabMap: "Приключение", blkStart: "Когда нажму «Вперёд»", blkWalk: "Иди", blkLeft: "Поверни налево", blkRight: "Поверни направо", blkRepeat: "Повтори", blkSay: "Скажи", blkTimes: "раз", go: "Вперёд!", blkReset: "Сначала", skip: "Пропустить", next2: "Дальше", isl1: "Пляж роботов", isl2: "Мастерская слов", isl3: "Пик Python", startAdv: "Начать приключение!", sayText: "Привет", viewWords: "Мои слова", viewPython: "Python" });
+
+// Robot Beach
+addStrings("es", {
+  beachN: "Nivel {n}", isl1d: "Arrastra bloques para guiar a Pip", isl2d: "Inventa tus palabras", isl3d: "Python con tus palabras",
+  tapAdd: "Toca o arrastra un bloque.", emptyProg: "¡Añade un bloque!", short: "Falta llegar a la bandera.", bump: "¡Pip se ha chocado!", noSay: "Haz que Pip salude al llegar a la bandera.",
+  missedStars: "Faltan {n} estrellas.", maxBlocks: "{used}/{max} bloques", blocksUsed: "{n} bloques usados", peek: "Ver código", peekTitle: "¡Tus bloques son código!", peekMine: "En {lang}", peekPy: "En Python",
+  perfect: "¡Perfecto!", beachDone: "¡Playa Robot completada!", beachDoneText: "Ahora inventa tus palabras.", toWorkshop: "Al taller", replay: "Jugar de nuevo",
+});
+addStrings("fr", {
+  beachN: "Niveau {n}", isl1d: "Guide Pip avec les blocs", isl2d: "Invente tes mots", isl3d: "Python avec tes mots",
+  tapAdd: "Touche ou glisse un bloc.", emptyProg: "Ajoute un bloc !", short: "Pip doit encore atteindre le drapeau.", bump: "Aïe, Pip a heurté un obstacle !", noSay: "Dis bonjour une fois au drapeau.",
+  missedStars: "Il manque {n} étoile(s).", maxBlocks: "{used}/{max} blocs", blocksUsed: "{n} blocs utilisés", peek: "Voir le code", peekTitle: "Tes blocs sont du code !", peekMine: "En {lang}", peekPy: "En Python",
+  perfect: "Parfait !", beachDone: "Plage Robot terminée !", beachDoneText: "À toi d’inventer tes mots.", toWorkshop: "À l’atelier", replay: "Rejouer",
+});
+addStrings("ar", {
+  beachN: "المستوى {n}", isl1d: "وجّه بيب باللبنات", isl2d: "اخترع كلماتك", isl3d: "بايثون بكلماتك",
+  tapAdd: "اضغط على لبنة أو اسحبها.", emptyProg: "أضف لبنة أولًا!", short: "لم يصل بيب إلى العَلَم.", bump: "اصطدم بيب بشيء!", noSay: "اجعل بيب يتكلّم عند العَلَم.",
+  missedStars: "بقي من النجوم {n}.", maxBlocks: "{used}/{max} لبنات", blocksUsed: "عدد اللبنات {n}", peek: "شاهد الكود", peekTitle: "لبناتك صارت كودًا!", peekMine: "بلغة {lang}", peekPy: "بلغة بايثون",
+  perfect: "رائع!", beachDone: "أنهيت شاطئ الروبوت!", beachDoneText: "حان وقت اختراع كلماتك.", toWorkshop: "إلى الورشة", replay: "العب مجددًا",
+});
+addStrings("ru", {
+  beachN: "Уровень {n}", isl1d: "Управляй Пипом с помощью блоков", isl2d: "Придумай свои слова", isl3d: "Python твоими словами",
+  tapAdd: "Нажми на блок или перетащи его.", emptyProg: "Добавь блок!", short: "Пип ещё не у флага.", bump: "Пип во что-то врезался!", noSay: "Пусть Пип поздоровается у флага.",
+  missedStars: "Осталось звёзд: {n}.", maxBlocks: "{used}/{max} блоков", blocksUsed: "Блоков использовано: {n}", peek: "Показать код", peekTitle: "Твои блоки — это код!", peekMine: "Язык {lang}", peekPy: "На Python",
+  perfect: "Отлично!", beachDone: "Пляж роботов пройден!", beachDoneText: "Пора придумать свои слова.", toWorkshop: "В мастерскую", replay: "Сыграть снова",
+});
+
+// Short, simple words for young children. These come last, so they win over older wording.
+addStrings("en", { b1t: "Go right", b1: "Go to the flag!", b2t: "Go up", b2: "Go up to the flag!", b3t: "Up and right", b3: "Go up, then right.", b4t: "Going down", b4: "Go right, then down.", b5t: "A star", b5: "Get the star, then the flag!", b6t: "The rock", b6: "Go around the rock!", b7t: "Say hello", b7: "Go to the flag and say hello!", b8t: "Big finish", b8: "Star, flag, then say hello!", tipTap: "Tap the arrow two times. Then tap Go!", tipSay: "The talking block makes Pip speak.", tryAgain: "Try again!", youWrote: "Your code:", wPick: "Pick your word", wPickTip: "Pip will obey your word.", ownWord: "Or type your own", cmdup: "Go up", cmddown: "Go down", cmdleft: "Go left", cmdright: "Go right", blkUp: "Up", blkDown: "Down", blkLeftMove: "Left", blkRightMove: "Right", homeTitle: "Let’s play!", playNow: "Play", more: "More", w3Title: "Use your words!", w3Text: "Get Pip to the flag, then say hello." });
+addStrings("hi", { b1t: "दाएँ चलो", b1: "झंडे तक जाओ!", b2t: "ऊपर चलो", b2: "ऊपर झंडे तक जाओ!", b3t: "ऊपर और दाएँ", b3: "पहले ऊपर, फिर दाएँ।", b4t: "नीचे उतरो", b4: "पहले दाएँ, फिर नीचे।", b5t: "एक तारा", b5: "पहले तारा लो, फिर झंडा!", b6t: "पत्थर", b6: "पत्थर से बचकर जाओ!", b7t: "नमस्ते", b7: "झंडे पर जाकर नमस्ते बोलो!", b8t: "आखिरी खेल", b8: "तारा, झंडा, फिर नमस्ते!", tipTap: "तीर को दो बार दबाओ। फिर चलो! दबाओ।", tipSay: "बोलने वाले ब्लॉक से पिप बोलता है।", tryAgain: "फिर कोशिश करो!", youWrote: "तुम्हारा कोड:", wPick: "अपना शब्द चुनो", wPickTip: "पिप तुम्हारा शब्द मानेगा।", ownWord: "या खुद लिखो", cmdup: "ऊपर जाना", cmddown: "नीचे जाना", cmdleft: "बाएँ जाना", cmdright: "दाएँ जाना", blkUp: "ऊपर", blkDown: "नीचे", blkLeftMove: "बाएँ", blkRightMove: "दाएँ", homeTitle: "चलो खेलें!", playNow: "खेलो", more: "और", w3Title: "अपने शब्दों से खेलो!", w3Text: "पिप को झंडे तक ले जाओ, फिर नमस्ते बोलो।" });
+addStrings("hn", { b1t: "Daayen chalo", b1: "Jhande tak jao!", b2t: "Upar chalo", b2: "Upar jhande tak jao!", b3t: "Upar aur daayen", b3: "Pehle upar, phir daayen.", b4t: "Neeche utro", b4: "Pehle daayen, phir neeche.", b5t: "Ek taara", b5: "Pehle taara lo, phir jhanda!", b6t: "Patthar", b6: "Patthar se bachkar jao!", b7t: "Namaste", b7: "Jhande par jaakar namaste bolo!", b8t: "Aakhri khel", b8: "Taara, jhanda, phir namaste!", tipTap: "Teer ko do baar dabao. Phir Chalo! dabao.", tipSay: "Bolne wale block se Pip bolta hai.", tryAgain: "Phir koshish karo!", youWrote: "Tumhara code:", wPick: "Apna shabd chuno", wPickTip: "Pip tumhara shabd maanega.", ownWord: "Ya khud likho", cmdup: "Upar jaana", cmddown: "Neeche jaana", cmdleft: "Baayen jaana", cmdright: "Daayen jaana", blkUp: "Upar", blkDown: "Neeche", blkLeftMove: "Baayen", blkRightMove: "Daayen", homeTitle: "Chalo khelein!", playNow: "Khelo", more: "Aur", w3Title: "Apne shabdon se khelo!", w3Text: "Pip ko jhande tak le jao, phir namaste bolo." });
+addStrings("zh", { b1t: "向右走", b1: "走到旗子那里！", b2t: "向上走", b2: "向上走到旗子！", b3t: "上和右", b3: "先向上，再向右。", b4t: "往下走", b4: "先向右，再向下。", b5t: "一颗星", b5: "先拿星星，再去旗子！", b6t: "石头", b6: "绕过石头！", b7t: "说你好", b7: "走到旗子，说你好！", b8t: "最后一关", b8: "星星、旗子，再说你好！", tipTap: "点两下箭头，再点“出发”！", tipSay: "说话积木让皮普开口。", tryAgain: "再试一次！", youWrote: "你的代码：", wPick: "选一个你的词", wPickTip: "皮普会听你的词。", ownWord: "或者自己写", cmdup: "向上走", cmddown: "向下走", cmdleft: "向左走", cmdright: "向右走", blkUp: "上", blkDown: "下", blkLeftMove: "左", blkRightMove: "右", homeTitle: "来玩吧！", playNow: "开始", more: "更多", w3Title: "用你的词！", w3Text: "带皮普走到旗子，再说你好。" });
+addStrings("es", { b1t: "A la derecha", b1: "¡Ve a la bandera!", b2t: "Hacia arriba", b2: "¡Sube hasta la bandera!", b3t: "Arriba y derecha", b3: "Sube y luego ve a la derecha.", b4t: "Hacia abajo", b4: "Ve a la derecha y luego baja.", b5t: "Una estrella", b5: "¡Coge la estrella y ve a la bandera!", b6t: "La roca", b6: "¡Rodea la roca!", b7t: "Saluda", b7: "¡Ve a la bandera y saluda!", b8t: "Gran final", b8: "¡Estrella, bandera y saluda!", tipTap: "Toca la flecha dos veces. ¡Luego toca Ir!", tipSay: "El bloque de hablar hace hablar a Pip.", tryAgain: "¡Inténtalo otra vez!", youWrote: "Tu código:", wPick: "Elige tu palabra", wPickTip: "Pip obedecerá tu palabra.", ownWord: "O escribe la tuya", cmdup: "Subir", cmddown: "Bajar", cmdleft: "Ir a la izquierda", cmdright: "Ir a la derecha", blkUp: "Arriba", blkDown: "Abajo", blkLeftMove: "Izquierda", blkRightMove: "Derecha", homeTitle: "¡A jugar!", playNow: "Jugar", more: "Más", w3Title: "¡Usa tus palabras!", w3Text: "Lleva a Pip a la bandera y saluda." });
+addStrings("fr", { b1t: "À droite", b1: "Va au drapeau !", b2t: "Vers le haut", b2: "Monte jusqu’au drapeau !", b3t: "Haut et droite", b3: "Monte, puis va à droite.", b4t: "Vers le bas", b4: "Va à droite, puis descends.", b5t: "Une étoile", b5: "Prends l’étoile, puis le drapeau !", b6t: "Le rocher", b6: "Contourne le rocher !", b7t: "Bonjour", b7: "Va au drapeau et dis bonjour !", b8t: "Grand final", b8: "Étoile, drapeau, puis bonjour !", tipTap: "Touche la flèche deux fois. Puis touche Go !", tipSay: "Le bloc parole fait parler Pip.", tryAgain: "Essaie encore !", youWrote: "Ton code :", wPick: "Choisis ton mot", wPickTip: "Pip obéira à ton mot.", ownWord: "Ou écris le tien", cmdup: "Monter", cmddown: "Descendre", cmdleft: "Aller à gauche", cmdright: "Aller à droite", blkUp: "Haut", blkDown: "Bas", blkLeftMove: "Gauche", blkRightMove: "Droite", homeTitle: "On joue !", playNow: "Jouer", more: "Plus d’options", w3Title: "Utilise tes mots !", w3Text: "Amène Pip au drapeau, puis dis bonjour." });
+addStrings("ar", { b1t: "إلى اليمين", b1: "اذهب إلى العَلَم!", b2t: "إلى الأعلى", b2: "اصعد إلى العَلَم!", b3t: "أعلى ثم يمين", b3: "اصعد ثم اتجه يمينًا.", b4t: "إلى الأسفل", b4: "اتجه يمينًا ثم انزل.", b5t: "نجمة", b5: "خذ النجمة ثم العَلَم!", b6t: "الصخرة", b6: "دُر حول الصخرة!", b7t: "قل مرحبًا", b7: "اذهب إلى العَلَم وقل مرحبًا!", b8t: "النهاية الكبرى", b8: "نجمة، عَلَم، ثم مرحبًا!", tipTap: "اضغط على السهم مرتين، ثم انطلق!", tipSay: "لبنة الكلام تجعل بيب يتكلم.", tryAgain: "حاول مرة أخرى!", youWrote: "برنامجك:", wPick: "اختر كلمتك", wPickTip: "سيطيع بيب كلمتك.", ownWord: "أو اكتب كلمتك", cmdup: "اصعد", cmddown: "انزل", cmdleft: "اذهب يسارًا", cmdright: "اذهب يمينًا", blkUp: "أعلى", blkDown: "أسفل", blkLeftMove: "يسار", blkRightMove: "يمين", homeTitle: "هيا نلعب!", playNow: "العب", more: "المزيد", w3Title: "استخدم كلماتك!", w3Text: "أوصل بيب إلى العَلَم ثم قل مرحبًا." });
+addStrings("ru", { b1t: "Направо", b1: "Дойди до флага!", b2t: "Наверх", b2: "Поднимись к флагу!", b3t: "Вверх и вправо", b3: "Сначала вверх, потом вправо.", b4t: "Вниз", b4: "Вправо, потом вниз.", b5t: "Звезда", b5: "Возьми звезду и дойди до флага!", b6t: "Камень", b6: "Обойди камень!", b7t: "Привет", b7: "Дойди до флага и поздоровайся!", b8t: "Финал", b8: "Звезда, флаг и привет!", tipTap: "Нажми на стрелку два раза. Потом «Вперёд»!", tipSay: "Блок речи заставляет Пипа говорить.", tryAgain: "Попробуй ещё раз!", youWrote: "Твой код:", wPick: "Выбери своё слово", wPickTip: "Пип послушается твоего слова.", ownWord: "Или напиши своё", cmdup: "Вверх", cmddown: "Вниз", cmdleft: "Влево", cmdright: "Вправо", blkUp: "Вверх", blkDown: "Вниз", blkLeftMove: "Влево", blkRightMove: "Вправо", homeTitle: "Поиграем!", playNow: "Играть", more: "Ещё", w3Title: "Используй свои слова!", w3Text: "Доведи Пипа до флага и поздоровайся." });

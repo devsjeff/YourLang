@@ -27,7 +27,7 @@ configureSound({ on: state.sound });
 const data = await fetch("./course.json")
   .then((r) => r.json())
   .catch(() => {
-    $("main").innerHTML = '<div class="loading">Couldn’t open lessons. <a href="/">Try again</a></div>';
+    $("main").innerHTML = '<div class="loading">Couldn’t open lessons. <a href="classroom.html">Try again</a></div>';
     throw new Error("Course unavailable");
   });
 let topics,
@@ -95,7 +95,7 @@ function resetView() {
 }
 function header() {
   $("header").innerHTML = `<div class="wrap topbar">
-    <button class="brand" data-go="learn"><img src="logo.svg" alt=""><span>Your<b>Lang</b></span></button>
+    <a class="brand" href="/" aria-label="Play YourLang" title="Play YourLang"><img src="logo.svg" alt=""><span>Your<b>Lang</b></span></a>
     <nav>${Object.entries(names)
       .map(
         ([id, title]) =>

@@ -1,7 +1,7 @@
 // The beach: a grid with grass, rocks, stars and a flag, and Pip walking on it.
 import { sfx } from "../lib/sound.js";
 import { h } from "../lib/dom.js";
-import { pipSvg } from "../lib/mascot.js";
+import { setPip } from "../lib/mascot.js";
 import { parseLevel } from "./world.js";
 
 const ROCK = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 31c-2-9 3-18 11-20 8-3 17 1 19 9 2 5 1 9-2 11z" fill="#9aa3b5" stroke="#26204d" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 17c3-3 7-4 10-3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></svg>`;
@@ -19,7 +19,7 @@ export class Scene {
     this.board = h("div", { class: "board", style: `--w:${w};--h:${rows}` });
     this.tiles = h("div", { class: "tiles" });
     this.bubble = h("div", { class: "say", hidden: true });
-    this.sprite = h("div", { class: "pip-sprite", html: pipSvg("idle") });
+    this.sprite = h("div", { class: "pip-sprite" });
     this.pip = h("div", { class: "pip-actor" }, this.bubble, this.sprite, h("i", { class: "face" }));
     this.items = new Map();
     for (let y = 0; y < rows; y++) {
@@ -45,7 +45,7 @@ export class Scene {
     if (!box.width) return;
     const wide = window.innerWidth >= 860;
     const room = Math.max(160, window.innerHeight * (this.el.classList.contains("small") ? 0.26 : wide ? 0.6 : 0.36));
-    const cell = Math.floor(Math.min((box.width - 14) / this.grid.w, room / this.grid.h, wide ? 120 : 92));
+    const cell = Math.floor(Math.min((box.width - 32) / this.grid.w, room / this.grid.h, wide ? 120 : 92));
     this.board.style.setProperty("--cell", `${Math.max(28, cell)}px`);
   }
 
@@ -65,12 +65,12 @@ export class Scene {
     this.place(start.x, start.y, dir);
     this.bubble.hidden = true;
     for (const [key, el] of this.items) { el.classList.remove("got"); el.hidden = false; void key; }
-    this.sprite.innerHTML = pipSvg("idle");
+    this.mood("idle");
     setTimeout(() => this.pip.classList.remove("jump"), 20);
     this.fit();
   }
 
-  mood(m) { this.sprite.innerHTML = pipSvg(m); }
+  mood(m) { setPip(this.sprite, m); }
 
   /** Play the frames one at a time. Resolves when finished, or at once if reset in the meantime. */
   async play(frames, { pace = 1 } = {}) {

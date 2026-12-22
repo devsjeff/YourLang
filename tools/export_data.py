@@ -28,13 +28,29 @@ def write(name, value, comment):
         fh.write("export default " + json.dumps(value, ensure_ascii=False, indent=1) + ";\n")
 
 
+# Robot Beach arrow moves exist only in this app's interpreter, not in the legacy Studio.
+ARROWS = ("up", "down", "left", "right")
+ARROW_WORDS = {
+    "kids": ("up", "down", "left", "right"),
+    "hindi": ("ऊपर", "नीचे", "बाएँ", "दाएँ"),
+    "hinglish": ("upar", "neeche", "baayen", "daayen"),
+    "chinese": ("上", "下", "左", "右"),
+    "spanish": ("arriba", "abajo", "izquierda", "derecha"),
+    "french": ("haut", "bas", "gauche", "droite"),
+    "arabic": ("أعلى", "أسفل", "يسار", "يمين"),
+    "russian": ("вверх", "вниз", "влево", "вправо"),
+}
+
 app = App()
 profiles = [p for p in app.list_profiles() if p["options"]["block_style"] == "indent"]
 for p in profiles:
     p.pop("builtin", None)
+    for py, word in zip(ARROWS, ARROW_WORDS.get(p["id"], ())):
+        p["words"][py] = [word]
 write("profiles.js", profiles, "Language packs: which words stand for which Python word.")
 write("spec.js", {"categories": [{"id": c, "label": l, "help": h} for c, l, h in CATEGORIES],
-                  "words": [{"py": w, "cat": c, "desc": d} for w, c, d in SPEC]},
+                  "words": [{"py": w, "cat": c, "desc": d} for w, c, d in SPEC]
+                  + [{"py": w, "cat": "drawing", "desc": f"Move one square {w}"} for w in ARROWS]},
       "The Python vocabulary a language pack can rename.")
 topics = []
 for t in lessons.TOPICS:

@@ -9,33 +9,44 @@ account, no build step, and it makes no network requests at all.
 
 ```
  🏝  Robot Beach        →   🛠  Word Workshop        →   ⛰  Python Peak
- drag blocks, no typing     make your own coding words     40 levels in YOUR words,
- Pip the parrot walks       forward → "आगे बढ़ो" or "उड़ो"    then flip to real Python
+ tap arrows, no typing      make your own coding words     40 levels in YOUR words,
+ Pip the parrot walks       up → "ऊपर" or "उड़ो"           then flip to real Python
 ```
 
 ```
  your words        real Python            what the computer runs
- आगे बढ़ो()    →    forward()      →      (a Python interpreter written in JavaScript)
- छापो("नमस्ते")  →    print("नमस्ते")
+ ऊपर()         →    up()           →      (a Python interpreter written in JavaScript)
+ दिखाओ("नमस्ते")  →    print("नमस्ते")
 ```
 
 ## The journey
 
-1. **Robot Beach** (8 levels, no typing). Pip the robot parrot walks a grid. The child drags
-   blocks (*walk*, *turn left*, *turn right*, *repeat*, *say*) and presses Go. This is what
-   coding is: a list of exact steps that a computer follows. *Peek at the code* shows the blocks
-   as text.
-2. **Word Workshop** (4 steps). The blocks were Python all along: *decode* them. Then the child
-   chooses their own word for each command (with ideas in their language and live checks for
-   clashes), tests it by writing a tiny program in it, and names and colours **their own
-   programming language**.
+Every screen aims to ask for one thing at a time, under one short headline, with a
+**हिन्दी | English** switch at the top (the globe next to it has the other languages).
+
+The game opens directly on Pip’s island. Two block puzzles teach instructions and order.
+Then choose a word such as `show` or `दिखाओ` and try a message with Python’s `print`.
+The first word carries over to Word Workshop. The opening missions can be replayed from **More**.
+
+The home screen has one big **Play** button that goes to the next thing to do, the three places
+below it, and **More** (stars, ideas to make, settings, replay, the classroom).
+
+1. **Robot Beach** (8 levels, no typing). The child taps or drags arrow blocks (*up*, *down*,
+   *left*, *right*, and *say*) and presses Go. An arrow moves Pip one square that way on the
+   screen, so there is no turning to work out. No level needs more than five blocks. This is what
+   coding is: a list of exact steps that a computer follows. After a win the blocks are shown as
+   lines of code.
+2. **Word Workshop**. One screen per command: pick a word for it (three ideas in the child's
+   language, or type your own, with live checks for clashes). Then solve a puzzle using those words,
+   and name and colour **their own programming language**.
 3. **Python Peak** (40 levels, 10 worlds). Talking, boxes, numbers, questions, decisions, loops,
    drawing, lists, own commands and big missions. Lessons, hints and errors use the child's own
-   words. A **My words | Python** switch rewrites the same program in standard Python, and the
-   win screen shows *your code in real Python*.
+   words. Word keys and the answer's text can be tapped, digits and symbols sit behind **123**, and
+   one **Go** button checks the work (lessons that ask questions also have Run). After three levels a **My words | Python** switch rewrites the
+   same program in standard Python, and the win screen shows *your code in real Python*.
 
-Around the journey: stars, XP, streak, a daily goal ring, badges, a **Make** tab of free-play ideas,
-read-aloud in the child's language, dark mode, and a grown-ups' corner with a printable certificate.
+Around the journey: stars, XP, streak, badges, ideas for free play, read-aloud in the child's
+language, dark mode, and a grown-ups' corner with a printable certificate.
 
 ## Run it
 
@@ -50,7 +61,7 @@ Needs only Node (for the tests) or Python 3 (for the tiny server). **No `npm ins
 
 ### Put it online
 
-On Vercel it is already wired up: the game is published at `/play/` (see the classroom section below).
+On Vercel it is already wired up: the game opens at `/` and `/play/` (see the classroom section below).
 Elsewhere, upload the folder to any static host. On GitHub Pages: *Settings → Pages → Deploy from a branch →
 `main` / root*. All paths are relative, so it also works from a sub-folder such as
 `https://you.github.io/YourLang/`.
@@ -58,7 +69,7 @@ Elsewhere, upload the folder to any static host. On GitHub Pages: *Settings → 
 ### Test it
 
 ```bash
-npm test             # the game: Node 20+, 69 tests, about 2 seconds (no install needed)
+npm test             # the game: Node 20+, 83 tests, a few seconds (no install needed)
 ```
 
 The tests run the real engine: every lesson's solution passes and every starter fails in **all
@@ -82,17 +93,18 @@ your words ──▶ words.js ──▶ Python text ──▶ pyparse.js ──�
 | `src/engine/course.js` | The 40 levels and the grader (goals tick themselves off) |
 | `src/engine/friendly.js` | Friendly error messages (English, Hindi, Chinese) |
 | `src/game/world.js` | Robot Beach levels, blocks → Python, and replaying the real run as Pip's steps |
-| `src/game/blocks.js`, `scene.js`, `beach.js` | Drag-and-drop block editor, the grid scene with Pip, the level screen |
-| `src/game/intro.js`, `workshop.js`, `peak.js`, `screens.js`, `sheets.js` | The intro, Word Workshop, Python Peak lessons, home/Make/Stars/Me tabs, Plus and parents' sheets |
+| `src/game/kit.js`, `scene.js`, `beach.js` | Tap-or-drag blocks and the language switch, the grid scene with Pip, the level screen |
+| `src/game/intro.js`, `firstSteps.js` | The four opening missions |
+| `src/game/workshop.js`, `peak.js`, `editor.js`, `screens.js`, `sheets.js` | Word Workshop, Python Peak lessons and their code box, home and the pages under More, Plus and parents' sheets |
 | `src/lib/store.js` | Progress, words, streaks, badges. Saved in this browser's `localStorage` (`ylp.v2`) |
-| `src/lib/strings.js`, `strings_game.js` | Every word the app shows, per language |
+| `src/lib/strings.js`, `strings_game.js`, `strings_island.js` | Every word the app shows, per language |
 | `src/data/*.js` | Generated from the lesson and language-pack sources by `tools/export_data.py`. Do not edit by hand |
 | `assets/fonts/` | Bricolage Grotesque, Atkinson Hyperlegible Next and Mono (SIL Open Font License, texts alongside) |
 
 ### Add a language
 
 1. **App text**: add it to `LANGS` and a block of strings in `src/lib/strings.js`, and the game
-   strings in `src/lib/strings_game.js` (anything missing falls back to English, and
+   strings in `src/lib/strings_game.js` and `strings_island.js` (anything missing falls back to English, and
    `npm test` lists the gaps).
 2. **Coding words** (what a child types): add `legacy/yourlang/presets/<id>.json`, for example
    `{"id": "german", "name": "German", "native": "Deutsch", "flag": "De", "words": {"if": ["wenn"], "print": ["drucke", "zeige"]}}`.
@@ -116,13 +128,13 @@ app store elsewhere) and server-checked access. That is the one thing a static a
 
 Nothing a child types or does leaves the device: no accounts, no analytics, no fonts or scripts
 from other sites. Progress lives in `localStorage` (per browser and device; clearing site data
-resets it, and *Me → Erase my progress* does the same). Read-aloud uses the voices already on the device.
+resets it, and *More → Me → Erase my progress* does the same). Read-aloud uses the voices already on the device.
 
 ## Known limits
 
 - **Languages**: the whole app is complete in English, हिन्दी, Hinglish and 中文. Español, Français,
-  العربية and Русский have the older screens (menus, Plus, parents, tabs) translated, while the newer game
-  screens (Robot Beach, Word Workshop, intro) fall back to English for now. Lessons are translated into
+  العربية and Русский have the older screens (menus, Plus, parents) translated, while the newer game
+  screens after the four introductory missions sometimes fall back to English. Lessons are translated into
   Hindi and Chinese; other languages show English lessons with the learner's own coding words.
 - The Python in the browser is a **subset**: no list comprehensions, generators or `import` of anything
   beyond `math`, `random` and `time`.
@@ -132,7 +144,7 @@ resets it, and *Me → Erase my progress* does the same). Read-aloud uses the vo
 
 ## The browser Python classroom (`learn/`)
 
-A second, separate frontend: [Learn Python with YourLang](https://yourlang.vercel.app) has 42 free
+A second, separate frontend: [Learn Python with YourLang](https://yourlang.vercel.app/classroom.html) has 42 free
 exercises in ten topics, a playground that shows any coding language as real Python, and runs real
 CPython on the learner's device with Pyodide in a Web Worker. Lesson instructions come in English,
 Hindi and Chinese. Progress and drafts stay in the browser, and long runs stop after four seconds.
@@ -143,9 +155,8 @@ npm run build        # builds dist/ from learn/ and the lessons in legacy/yourla
 npm run test:learn   # checks the built course
 ```
 
-`vercel.json` builds and serves `dist/`: the classroom at `/`, and the **game at `/play/`**
-(`npm run build` copies `index.html`, `src/` and `assets/` there unchanged; `/play` redirects to
-`/play/`). To check the real Vercel setup locally, run `npm run build` and then
+`vercel.json` builds and serves `dist/`. The game opens at `/` and `/play/`. The CPython classroom is available at
+`/classroom.html`. To check the real Vercel setup locally, run `npm run build` and then
 `node tools/preview_dist.mjs`, which serves `dist/` with the redirects and headers from `vercel.json`.
 The game also runs from the repository root with `npm start` or on any static host such as GitHub Pages.
 

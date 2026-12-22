@@ -17,34 +17,48 @@ test("doing nothing does not win", async () => {
 });
 
 test("walking into a rock bumps", async () => {
-  const r = await playProgram(BEACH[2], "forward()\nforward()\nforward()\nturn_left()\nforward()");
+  const r = await playProgram(BEACH[5], "right()\nright()"); // b6: the rock sits beside Pip
   assert.equal(r.win, false);
   assert.equal(r.reason, "bump");
 });
 
 test("walking off the edge bumps", async () => {
-  const r = await playProgram(BEACH[0], "turn_left()\nforward()");
-  assert.equal(r.reason, "bump");
+  assert.equal((await playProgram(BEACH[0], "down()")).reason, "bump");
 });
 
 test("stopping early is 'short', missing stars is 'stars', silence is 'say'", async () => {
-  assert.equal((await playProgram(BEACH[0], "forward()")).reason, "short");
-  assert.equal((await playProgram(BEACH[5], "forward()\nforward()")).reason, "stars");
-  assert.equal((await playProgram(BEACH[7], "forward()\nforward()\nforward()")).reason, "say");
+  assert.equal((await playProgram(BEACH[0], "right()")).reason, "short");
+  assert.equal((await playProgram(BEACH[4], "up()\nright()\nright()")).reason, "stars");
+  assert.equal((await playProgram(BEACH[6], "right()\nright()")).reason, "say");
+});
+
+test("every beach level is short and gentle", () => {
+  for (const level of BEACH) {
+    assert.ok(level.max <= 5, `${level.id} needs ${level.max} steps`);
+    assert.equal(level.max, level.solution.length, "one box for each step of the answer");
+    for (const block of level.solution) assert.ok(level.blocks.includes(block.k), `${level.id} offers ${block.k}`);
+  }
+});
+
+test("an arrow moves the same way whichever way Pip moved before", async () => {
+  const r = await playProgram(BEACH[5], "up()\nright()\nright()\ndown()");
+  assert.deepEqual(r.frames.map((f) => [f.x, f.y]), [[0, 0], [1, 0], [2, 0], [2, 1]]);
 });
 
 test("the workshop test level can be won in plain Python", async () => {
-  const code = 'forward()\nforward()\nforward()\nturn_left()\nforward()\nprint("Hi")';
+  const code = 'up()\nright()\nright()\nprint("Hi")';
   assert.equal((await playProgram(WORKSHOP_LEVEL, code)).win, true);
 });
 
-test("block loops nest and write valid Python", () => {
-  const py = blocksToPython([{ k: "repeat", n: 2, body: [{ k: "repeat", n: 3, body: [{ k: "walk" }] }, { k: "say", text: 'Hi "you"' }] }]);
-  assert.match(py, /for i in range\(2\):\n    for j in range\(3\):\n        forward\(\)\n    print\("Hi \\"you\\""\)/);
+test("empty boxes are skipped and the message is written safely", () => {
+  const py = blocksToPython([null, { k: "up" }, null, { k: "say", text: 'Hi "you"' }]);
+  assert.equal(py, 'up()\nprint("Hi \\"you\\"")');
+  assert.equal(countBlocks([null, { k: "up" }]), 1);
 });
 
-test("an empty repeat is still valid Python", async () => {
-  const r = await playProgram(BEACH[3], blocksToPython([{ k: "repeat", n: 4, body: [] }]));
-  assert.equal(r.win, false);
-  assert.equal(r.error, null);
+test("the final beach and workshop require a greeting at the flag", async () => {
+  for (const [level, path] of [[BEACH[7], "up()\nup()\nright()\nright()"], [WORKSHOP_LEVEL, "up()\nright()\nright()"]]) {
+    const early = await playProgram(level, 'print("Hi")\n' + path);
+    assert.equal(early.reason, "say");
+  }
 });
