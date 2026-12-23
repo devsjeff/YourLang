@@ -15,6 +15,7 @@ import { makePuzzle } from "./kids/gym.js";
 import { openLevel, openPuzzle } from "./kids/play.js";
 import { solvedCount } from "./kids/progress.js";
 import { openStudio } from "./kids/studio.js";
+import { openWordBook } from "./kids/wordbook.js";
 import { setKidLang, startLang } from "./kids/text.js";
 import { h } from "./lib/dom.js";
 import { configureSound, sfx } from "./lib/sound.js";
@@ -60,6 +61,7 @@ function changeLang(code) { useLang(code); home(); }
 
 Object.assign(app, {
   welcome, kidMap, stickers, grownups,
+  wordBook: openWordBook,
   level: openLevel,
   gym: () => openPuzzle(makePuzzle(solvedCount() + 1)),
   studio: openStudio,

@@ -371,4 +371,10 @@ export default {
   "Listen to the song. Then make it.": "పాట విను. తర్వాత అలాగే చేయి.",
   "Three lines of Python! You are a coder!": "పైథాన్‌లో మూడు లైన్లు! నువ్వు కోడర్‌వి!",
   "Listen! Then make the same song.": "విను! తర్వాత అదే పాట చేయి.",
+  "Watch": "చూడు",
+  "Slow": "నెమ్మదిగా",
+  "Pip wants": "పిప్‌కి కావాలి",
+  "You made": "నువ్వు చేసింది",
+  "Word Book": "పదాల పుస్తకం",
+  "Play more to open this word.": "ఈ పదాన్ని తెరవడానికి ఇంకా ఆడు.",
 };

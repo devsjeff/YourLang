@@ -371,4 +371,10 @@ export default {
   "Listen to the song. Then make it.": "গানটা শোনো। তারপর বানাও।",
   "Three lines of Python! You are a coder!": "পাইথনের তিনটে লাইন! তুমি কোডার!",
   "Listen! Then make the same song.": "শোনো! তারপর একই গান বানাও।",
+  "Watch": "দেখো",
+  "Slow": "ধীরে",
+  "Pip wants": "পিপ চায়",
+  "You made": "তুমি বানালে",
+  "Word Book": "শব্দের বই",
+  "Play more to open this word.": "এই শব্দটা খুলতে আরও খেলো।",
 };

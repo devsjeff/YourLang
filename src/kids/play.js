@@ -5,8 +5,9 @@ import { h, icon } from "../lib/dom.js";
 import { confetti } from "../lib/fx.js";
 import { sfx } from "../lib/sound.js";
 import { me } from "../lib/store.js";
-import { animalArt, animalIn } from "./animals.js";
-import { explain } from "./hints.js";
+import { animalArt, animalIn, onlyPictures } from "./animals.js";
+import { ideaCard } from "./demo.js";
+import { follow, hint, paint } from "./lines.js";
 import { CODER_LEVEL, LEVELS, PIECES, PLAYGROUND, STICKERS, WORLDS, levelById } from "./levels.js";
 import { cardSeen, finish, nextId, sawCard, solved, starsOf } from "./progress.js";
 import { codeLines, holeCount, inkOf, picture, play } from "./run.js";
@@ -14,32 +15,20 @@ import { makeStage, sing } from "./stage.js";
 import { L, PRAISE, w } from "./text.js";
 import { hush, say } from "./voice.js";
 
-const PYTHON = /("[^"]*"|"|\b\d+\b|\b(?:for|in|if|else|def)\b|\b[A-Za-z_]\w*(?=\())/g;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let listening = null; // the one physical-keyboard listener
 
-/** Colour a piece of Python so words, numbers and commands look different. */
-export function paint(text) {
-  return text.split(PYTHON).filter(Boolean).map((part) => {
-    const kind = /^"/.test(part) ? "str" : /^\d+$/.test(part) ? "num" : /^(for|in|if|else|def)$/.test(part) ? "key" : /^[A-Za-z_]\w*$/.test(part) ? "fn" : "";
-    // split() hands back the names before "(" too; anything else is punctuation and spaces
-    return kind ? h("span", { class: `tk-${kind}`, text: part }) : document.createTextNode(part);
-  });
-}
-
 const button = (cls, onclick, label, ...kids) => h("button", { class: cls, type: "button", onclick, "aria-label": label }, ...kids);
+// a picture for each way of going wrong, shown beside the sentence for those who cannot read it yet
+const MARKS = { bump: "💥", water: "💦", short: "🚩", wrong: "🤔", shape: "✏️", quotes: "💬", spell: "🔤", syntax: "❗", index: "🚃", key: "📖", error: "❓", emptyLoop: "🔁", tooLong: "⏳" };
 
-/** A small picture beside a line of code; tapping it says what the line does. */
-export function hint(line) {
-  const what = explain(line);
-  if (!what) return null;
-  const words = what.key ? w(what.key, what.n) : L(PIECES[what.piece].name);
-  return button("k-hint", () => {
-    hush();
-    const ms = what.animal ? sing(null, what.animal) : 0;
-    setTimeout(() => say(words), ms * .8);
-  }, words, h("span", { text: what.mark }), what.animal ? h("span", { class: "k-mini", html: animalArt(what.animal) }) : null);
-}
+/** Something said or done, as a little picture card. */
+const word = (text) => {
+  const beast = !onlyPictures(text) && animalIn(text);
+  const art = beast ? animalArt(beast) : "";
+  return h("span", { class: "k-card-word", dir: "ltr" }, art ? h("span", { class: "k-mini", html: art }) : null, text);
+};
+const deed = (name) => h("span", { class: "k-card-word" }, `${PIECES[name].emoji} ${L(PIECES[name].name)}`);
 
 export function openLevel(id) { return new LevelScreen(id ? levelById(id) : PLAYGROUND); }
 /** A level made on the spot (the puzzle gym). */
@@ -95,6 +84,8 @@ class LevelScreen {
     this.tray = h("div", { class: `k-tray ${level.mode === "type" ? "keys" : ""}`, dir: "ltr" });
     this.goButton = level.mode === "tap" ? null : button("k-go", () => this.run(), w("go"), icon("play"), h("span", { text: w("go") }));
     this.againButton = button("k-round", () => this.again(), w("again"), icon("refresh"));
+    // the turtle runs the same code one line at a time, and Pip says what each line does
+    this.slowButton = button("k-round", () => (level.mode === "tap" ? this.replay() : this.run(true)), w("slow"), h("span", { class: "k-emoji", text: "🐢" }));
     this.singing = false;
     if (level.song) stage.el.prepend(button("k-hear", () => this.hear(), w("hear"), h("span", { text: `🎵 ${w("hear")}` })));
     const title = level.practice ? `🧩 ${w("puzzle", level.number)}` : level.id ? `${world.icon} ${w("level", level.id)}` : `🎪 ${w("playground")}`;
@@ -104,6 +95,8 @@ class LevelScreen {
       h("header", { class: "k-bar" },
         button("k-round", () => this.leave(() => app.kidMap(level.world)), w("map"), h("span", { class: "k-emoji", text: "🗺️" })),
         h("div", { class: "k-where" }, h("b", { text: title }), dots),
+        // the word this world is about can be watched again, any time
+        this.bookButton = world.teach && level.id ? button("k-round", () => { hush(); ideaCard(this.root, world, { label: w("ok"), done: () => {} }); }, w("wordBook"), h("span", { class: "k-emoji", text: "📖" })) : null,
         level.free ? h("span", { class: "k-space" }) : button("k-round", () => this.help(), w("help"), h("span", { class: "k-emoji", text: "💡" }))),
       h("div", { class: "k-ask" },
         h("img", { src: "assets/pip.webp", alt: "" }),
@@ -111,16 +104,24 @@ class LevelScreen {
         button("k-round", () => say(this.say.textContent), w("listen"), icon("speaker"))),
       h("main", { class: "k-main" }, this.stage.el,
         h("section", { class: "k-work" }, this.code, this.tray,
-          h("div", { class: "k-actions" }, this.againButton, this.goButton))));
+          h("div", { class: "k-actions" }, this.againButton, this.goButton, this.slowButton))));
     document.getElementById("app").replaceChildren(this.root);
   }
 
   get task() { return L(this.level.say).replace("{n}", this.level.n); }
 
   ask(aloud) {
-    this.say.textContent = this.task;
-    this.say.classList.remove("oops");
+    this.speech(this.task);
+    this.clearWhy();
     if (aloud) say(this.say.textContent);
+  }
+
+  /** The words in Pip's bubble, with a picture in front when there is one for them. */
+  speech(text, mark, oops = false) {
+    this.say.textContent = text;
+    if (mark) this.say.dataset.mark = mark;
+    else delete this.say.dataset.mark;
+    this.say.classList.toggle("oops", oops);
   }
 
   leave(next) { hush(); listening?.abort(); next(); }
@@ -153,6 +154,7 @@ class LevelScreen {
   }
 
   get ready() {
+    if (this.level.mode === "tap") return this.answer.length > 0;
     if (this.level.mode === "plan") return this.answer.some(Boolean);
     if (this.level.mode === "fill") return this.answer.every((x) => x !== null);
     if (this.level.mode === "fix") return true; // running the broken code is how you find the bug
@@ -172,6 +174,8 @@ class LevelScreen {
     this.pieceEls = new Map();
     this.renderCode();
     this.renderTray();
+    this.slowButton.disabled = this.busy || this.won || !this.ready;
+    if (this.bookButton) this.bookButton.disabled = this.busy; // the card would talk over a run
     if (this.goButton) {
       this.goButton.disabled = this.busy || !this.ready;
       const complete = this.level.mode === "plan" ? this.answer.every(Boolean) : this.level.mode === "fix" ? this.answer[1] !== null : this.ready;
@@ -309,6 +313,7 @@ class LevelScreen {
   // ---------------------------------------------------------------- the child taps
   tapPiece(id) {
     if (this.won) return;
+    this.clearWhy();
     const piece = PIECES[id];
     if (this.level.mode === "tap") {
       if (this.answer.length > 40) return this.again();
@@ -368,7 +373,7 @@ class LevelScreen {
     if (this.busy || this.won) return;
     if (this.active < 0) {
       sfx.oops();
-      this.say.textContent = w("pickLine");
+      this.speech(w("pickLine"), "👆");
       say(this.say.textContent);
       return;
     }
@@ -453,7 +458,8 @@ class LevelScreen {
     this.render();
   }
 
-  async run() {
+  /** Run through what has been written, slowly or not. */
+  async run(slow = false) {
     if (this.busy || this.won || !this.ready) return;
     this.busy = true;
     this.badLine = 0;
@@ -468,19 +474,25 @@ class LevelScreen {
       answers.push(await this.askCard());
       if (this.stage !== stage || !this.alive) return;
     }
-    const result = await play(this.level, this.lines().join("\n"), answers);
+    const code = this.lines();
+    const result = await play(this.level, code.join("\n"), answers, { trace: slow });
     await wait(200);
-    const pace = Math.max(8, Math.min(220, 2600 / (result.events.length || 1)));
-    for (const event of result.events) {
-      if (this.stage !== stage || !this.alive) return;
-      this.highlight(event.line);
-      await stage.apply(event, event.k === "draw" ? pace : undefined);
+    if (slow) await this.walk(result.events, code, stage);
+    else {
+      const pace = Math.max(8, Math.min(220, 2600 / (result.events.length || 1)));
+      for (const event of result.events) {
+        if (this.stage !== stage || !this.alive) return;
+        this.highlight(event.line);
+        await stage.apply(event, event.k === "draw" ? pace : undefined);
+      }
     }
     if (this.stage !== stage || !this.alive) return;
     this.highlight(0);
     if (result.win) { this.busy = false; return this.win(); }
-    this.badLine = result.error?.line || 0;
+    // the line to look at: where Python stopped, or where Pip bumped
+    this.badLine = result.error?.line || result.events.find((event) => event.k === "bump")?.line || 0;
     this.fail(result.reason, true);
+    this.why(result);
     this.render();
     await wait(900);
     if (this.stage !== stage || !this.alive) return;
@@ -488,6 +500,37 @@ class LevelScreen {
     if (!this.art) stage.reset(); // a wrong drawing stays, to compare with the faint one
     if (this.level.mode === "type") this.typed = "";
     this.render();
+  }
+
+  /** One line at a time: it lights up, Pip says what it does, and then does it. */
+  walk(events, code, stage) {
+    return follow(events, {
+      stage, code,
+      light: (i) => this.highlight(i + 1),
+      tell: async ({ mark, words }, again) => {
+        this.speech(words, mark);
+        if (again) await wait(180);
+        else await Promise.all([say(words), wait(800)]);
+      },
+      alive: () => this.stage === stage && this.alive,
+    });
+  }
+
+  /** Tap mode: what has been tapped so far, once more and slowly. */
+  async replay() {
+    if (this.busy || this.won || !this.done) return;
+    this.busy = true;
+    hush();
+    this.stage.reset();
+    this.render();
+    const stage = this.stage;
+    const code = codeLines(this.level, this.answer.slice(0, this.done));
+    const result = await play(this.level, code.join("\n"), [], { trace: true });
+    if (!await this.walk(result.events, code, stage)) return;
+    this.highlight(0);
+    this.busy = false;
+    this.ask(false);
+    this.pump(); // anything tapped while the turtle was walking
   }
 
   /** input(): the program's question, and the child's answer to it. */
@@ -515,10 +558,38 @@ class LevelScreen {
   fail(reason, counts) {
     if (counts || this.level.mode === "tap") this.fails += 1;
     if (this.fails >= 2) this.guide = true;
-    this.say.textContent = w(reason) || w("wrong");
-    this.say.classList.add("oops");
+    this.speech(w(reason) || w("wrong"), MARKS[reason] || MARKS.wrong, true);
     say(this.say.textContent);
     if (counts) sfx.oops();
+  }
+
+  /** Show what was wanted beside what happened, so that the child can see the difference. */
+  why({ reason, said, acts }) {
+    const { goal = {}, mode } = this.level;
+    this.clearWhy();
+    if (reason === "short") return this.stage.beckon();
+    let rows = null;
+    // with taps, only the last things said or done count
+    const last = (list, want) => (mode === "tap" ? list.slice(-want.length) : list);
+    if (reason === "wrong" && goal.said) {
+      rows = [[w("wants"), [...(goal.did || []).map(deed), ...goal.said.map(word)]],
+        [w("made"), [...(goal.did ? last(acts, goal.did).map(deed) : []), ...last(said, goal.said).map(word)]]];
+    } else if (reason === "wrong" && goal.did) {
+      rows = [[w("wants"), goal.did.map(deed)], [w("made"), last(acts, goal.did).map(deed)]];
+    } else if (reason === "quotes") {
+      // the word without its marks, and the same line with them
+      const bare = /print\(\s*([A-Za-z_]\w*)\s*\)/.exec(this.lines().join("\n"));
+      if (bare) rows = [["❌", [h("code", { dir: "ltr" }, paint(bare[0]))]], ["✅", [h("code", { dir: "ltr" }, paint(`print("${bare[1]}")`))]]];
+    }
+    if (!rows) return;
+    this.whyBox = h("div", { class: "k-why" }, rows.map(([label, cards]) =>
+      h("div", { class: "k-why-row" }, h("b", { text: label }), h("div", {}, cards.length ? cards : h("span", { class: "k-card-word", text: "…" })))));
+    this.stage.el.append(this.whyBox);
+  }
+
+  clearWhy() {
+    this.whyBox?.remove();
+    this.whyBox = null;
   }
 
   // ---------------------------------------------------------------- the pointing hand
@@ -571,31 +642,8 @@ class LevelScreen {
 
   /** A new idea, shown once before the first level that uses it. */
   card() {
-    const { teach } = this.world;
-    const start = () => { sfx.pop(); sawCard(this.world.id); shade.remove(); this.begin(); };
-    const beast = animalIn(teach.code);
-    const parts = teach.parts?.map(([code, mark, meaning]) => button("k-part", () => {
-      hush();
-      if (animalIn(code)) sing(demo, beast);
-      say(L(meaning));
-    }, L(meaning), h("span", { class: "k-mark", text: mark }), h("code", { dir: "ltr" }, paint(code)), h("small", { text: L(meaning) })));
-    const demo = parts ? h("button", {
-      class: "k-creature k-demo", type: "button", "aria-label": beast, "data-animal": beast, html: animalArt(beast),
-      onclick: () => sing(demo, beast),
-    }) : null;
-    const shade = this.over(
-      h("div", { class: "k-big", text: parts ? null : teach.icon }, demo),
-      h("h2", { text: L(this.world.idea) }),
-      h("pre", { class: "k-sample", dir: "ltr" }, paint(teach.code)),
-      parts ? h("div", { class: "k-parts" }, parts) : null,
-      h("p", { text: L(teach.say) }),
-      h("div", { class: "k-actions" },
-        button("k-round", () => say(L(teach.say)), w("listen"), icon("speaker")),
-        button("k-go", start, w("tryIt"), h("span", { text: w("tryIt") }), icon("next"))));
     this.ask(false);
-    if (!demo) say(L(teach.say));
-    // the animal calls first, then Pip explains
-    else setTimeout(() => { if (shade.isConnected) say(L(teach.say)); }, sing(demo, beast));
+    ideaCard(this.root, this.world, { label: w("tryIt"), done: () => { sawCard(this.world.id); this.begin(); } });
   }
 
   async win() {

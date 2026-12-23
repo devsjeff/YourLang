@@ -5,6 +5,7 @@ import { h } from "../lib/dom.js";
 import { sfx } from "../lib/sound.js";
 import { CRY, animalArt, animalIn, onlyPictures } from "./animals.js";
 import { parseMap } from "./run.js";
+import { scene } from "./scenes.js";
 import { say } from "./voice.js";
 
 const ITEMS = { "*": "⭐", a: "🍎" };
@@ -42,16 +43,18 @@ function frame(strokes, least) {
   return `${(lo.x + hi.x - size) / 2} ${(lo.y + hi.y - size) / 2} ${size} ${size}`;
 }
 const ACT_EMOJI = { jump: "✨", clap: "👏", spin: "🌀" };
-const HILLS = `<svg class="k-hills" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34C40 6 84 6 128 30s74 16 112-8 92-24 160 12v26z"/></svg>`;
 
-/** What is behind the players. It never catches a tap. */
-function sky(world, weather) {
-  const night = world.id === "rocket";
-  return h("div", { class: `k-sky${night ? " night" : ""}`, "aria-hidden": "true" },
-    night
-      ? [h("b", { class: "k-moon" }), ...Array.from({ length: 14 }, (_, i) => h("i", { class: "k-twinkle", style: `--i:${i};top:${(i * 37) % 52 + 3}%;left:${(i * 61) % 97 + 1}%` }))]
-      : [weather ? null : h("b", { class: "k-sun" }), h("i", { class: "k-cloud" }), h("i", { class: "k-cloud two" })],
-    h("div", { html: HILLS }));
+// What moves in the air over each world's picture.
+const TWINKLY = ["magic", "rocket"], INDOORS = ["jungle", "toys", "games", "rangoli", "band"];
+
+/** What is behind the players: the picture of this world. It never catches a tap. */
+export function backdrop(world) {
+  const art = scene(world.id);
+  if (!art) return null; // the beach is a painting, and the studio is plain
+  const air = TWINKLY.includes(world.id)
+    ? Array.from({ length: 12 }, (_, i) => h("i", { class: "k-twinkle", style: `--i:${i};top:${(i * 37) % 44 + 3}%;left:${(i * 61) % 97 + 1}%` }))
+    : INDOORS.includes(world.id) ? [] : [h("i", { class: "k-cloud" }), h("i", { class: "k-cloud two" })];
+  return h("div", { class: "k-sky", "aria-hidden": "true" }, h("div", { class: "k-scene", html: art }), air);
 }
 const ROCK = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 31c-2-9 3-18 11-20 8-3 17 1 19 9 2 5 1 9-2 11z" fill="#9aa3b5" stroke="#26204d" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 17c3-3 7-4 10-3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></svg>`;
 
@@ -83,9 +86,9 @@ export function creature(kind, emoji, cls = "") {
 export function makeStage(level, world) {
   const grid = level.map ? parseMap(level.map) : null;
   const drawing = level.stage === "draw" || level.stage === "studio";
-  const el = h("div", { class: `k-stage ${world.id} ${drawing ? "k-ondraw" : grid ? "k-onmap" : "k-onshow"}`, style: `--sky:${world.sky};--ground:${world.ground}`, dir: "ltr" },
-    (world.deco || []).map((d) => h("span", { class: "k-deco", "aria-hidden": "true", text: d })));
-  if (!drawing && world.id !== "beach") el.prepend(sky(world, level.weather)); // the beach is a painting
+  const el = h("div", { class: `k-stage ${world.id} ${drawing ? "k-ondraw" : grid ? "k-onmap" : "k-onshow"}`, style: `--sky:${world.sky};--ground:${world.ground}`, dir: "ltr" });
+  const behind = !drawing || world.id === "rangoli" ? backdrop(world) : null;
+  if (behind) el.append(behind);
   const bubble = h("div", { class: "k-speech", hidden: true, "aria-live": "polite" });
   const boxes = h("div", { class: "k-boxes-row" });
   const pip = h("div", { class: "k-actor" }, h("div", { class: "k-actor-body" }, pipImg()), h("span", { class: "k-burst" }));
@@ -121,7 +124,8 @@ export function makeStage(level, world) {
     for (let y = 0; y < grid.h; y++) {
       for (let x = 0; x < grid.w; x++) {
         const key = `${x},${y}`;
-        const tile = h("div", { class: `k-tile${(x + y) % 2 ? " alt" : ""}${grid.water.has(key) ? " water" : ""}`, style: `grid-column:${x + 1};grid-row:${y + 1}` });
+        const home = grid.friend && grid.friend.x === x && grid.friend.y === y;
+        const tile = h("div", { class: `k-tile${(x + y) % 2 ? " alt" : ""}${grid.water.has(key) ? " water" : ""}${home ? " home" : ""}`, style: `grid-column:${x + 1};grid-row:${y + 1}` });
         if (grid.rocks.has(key)) tile.append(h("span", { class: "k-rock", html: ROCK }));
         if (grid.water.has(key)) tile.append(h("span", { class: "k-wave", text: "〰️" }));
         if (grid.items.has(key)) {
@@ -129,7 +133,7 @@ export function makeStage(level, world) {
           items.set(key, item);
           tile.append(item);
         }
-        if (grid.friend && grid.friend.x === x && grid.friend.y === y) {
+        if (home) {
           friend = h("span", { class: "k-goal" }, face(level.friend, level.friend || "🚩"));
           tile.append(friend);
         }
@@ -172,7 +176,8 @@ export function makeStage(level, world) {
     boxes.replaceChildren();
     boxEls.clear();
     for (const item of items.values()) item.classList.remove("got");
-    friend?.classList.remove("happy", "launch");
+    friend?.classList.remove("happy", "launch", "beckon");
+    for (const item of items.values()) item.classList.remove("beckon");
   }
 
   function setBox(name, value) {
@@ -281,9 +286,14 @@ export function makeStage(level, world) {
   /** Free drawing has nothing to copy: only make room for what is about to be drawn. */
   const fit = (strokes) => canvas?.setAttribute("viewBox", frame(strokes, 140));
 
+  /** "Over here!": whoever or whatever has not been reached yet waves. */
+  function beckon() {
+    for (const thing of [friend, ...items.values()]) if (thing && !thing.classList.contains("got")) restart(thing, "beckon");
+  }
+
   reset();
   return {
-    el, reset, apply, guide, fit, call, chorus,
+    el, reset, apply, guide, fit, call, chorus, beckon,
     cheer: () => {
       restart(pip, "cheer");
       friend?.classList.add("happy");

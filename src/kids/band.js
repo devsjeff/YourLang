@@ -7,8 +7,8 @@ import { sfx } from "../lib/sound.js";
 import { me, save } from "../lib/store.js";
 import { CRY, animalIn } from "./animals.js";
 import { BAND, SONGS, addLine, addRepeat, emptyBlock, endRepeat, load, newProgram, singThrough, sourceOf, undo } from "./code.js";
-import { hint, paint } from "./play.js";
-import { creature, sing } from "./stage.js";
+import { hint, paint } from "./lines.js";
+import { backdrop, creature, sing } from "./stage.js";
 import { w } from "./text.js";
 import { hush, say } from "./voice.js";
 
@@ -37,6 +37,7 @@ export function openBand() {
     members.set(kind, el);
     return el;
   }));
+  stage.prepend(backdrop({ id: "band" }));
 
   function draw() {
     list.replaceChildren(...program.lines.map((line, i) => h("li", { class: i + 1 === bad ? "bad" : "" }, h("span", { class: "k-src" }, paint(line || " ")), hint(line))));

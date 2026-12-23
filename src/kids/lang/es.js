@@ -371,4 +371,10 @@ export default {
   "Listen to the song. Then make it.": "Escucha la canción. Luego hazla tú.",
   "Three lines of Python! You are a coder!": "¡Tres líneas de Python! ¡Ya programas!",
   "Listen! Then make the same song.": "¡Escucha! Luego haz la misma canción.",
+  "Watch": "Mira",
+  "Slow": "Despacio",
+  "Pip wants": "Pip quiere",
+  "You made": "Tú hiciste",
+  "Word Book": "Libro de palabras",
+  "Play more to open this word.": "Juega más para abrir esta palabra.",
 };

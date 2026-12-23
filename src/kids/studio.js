@@ -5,7 +5,7 @@ import { h, icon } from "../lib/dom.js";
 import { sfx } from "../lib/sound.js";
 import { me, save } from "../lib/store.js";
 import { BLOCKS, COLOURS, IDEAS, REPEATS, addLine, addRepeat, emptyBlock, endRepeat, load, newProgram, sourceOf, undo } from "./code.js";
-import { hint, paint } from "./play.js";
+import { hint, paint } from "./lines.js";
 import { play } from "./run.js";
 import { inkColour, makeStage } from "./stage.js";
 import { w } from "./text.js";

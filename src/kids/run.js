@@ -77,9 +77,10 @@ export async function picture(level) {
  * Run `code` for a level. `answers` are what the child typed for input().
  * Returns { events, win, reason, at, got, said, acts, strokes, error }.
  * Events: move, bump, take, act, say, ask, box, draw. Each one has the line of code that caused it.
+ * With `trace`, a "step" event also marks every line as it starts, for running slowly.
  * reason: "" | "bump" | "water" | "short" | "wrong" | "shape" | "quotes" | "spell" | "syntax" | "index" | "key" | "error"
  */
-export async function play(level, code, answers = []) {
+export async function play(level, code, answers = [], { trace = false } = {}) {
   const grid = level.map ? parseMap(level.map) : null;
   const names = boxNames(code);
   const shown = new Map();
@@ -92,7 +93,7 @@ export async function play(level, code, answers = []) {
   let line = 0, stopped = "", prompting = null;
 
   const there = () => !grid || (grid.friend ? at.x === grid.friend.x && at.y === grid.friend.y : got.size === grid.items.size);
-  const push = (event) => { if (!stopped && events.length < (drawing ? 3200 : 200)) events.push({ line, ...event }); };
+  const push = (event) => { if (!stopped && events.length < (drawing ? 3200 : trace ? 600 : 200)) events.push({ line, ...event }); };
 
   const boxes = (now, vars) => {
     for (const name of names) {
@@ -136,7 +137,11 @@ export async function play(level, code, answers = []) {
   const result = await runProgram(code, {
     maxSteps: drawing ? 20000 : 4000,
     builtins,
-    onStep: (next, vars) => { boxes(line, vars); line = next || line; },
+    onStep: (next, vars) => {
+      boxes(line, vars);
+      line = next || line;
+      if (trace && next) push({ k: "step" });
+    },
     onDraw: (cmd) => { strokes.push(cmd); if (drawing) push({ k: "draw", cmd }); },
     onOutput: (text) => {
       const words = text.replace(/\n$/, "");

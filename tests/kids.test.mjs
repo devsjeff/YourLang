@@ -10,6 +10,8 @@ const { CRY, DRAWN, animalArt, animalIn, onlyPictures } = await import("../src/k
 const { CALLS, callAnimal, callLength } = await import("../src/lib/animal_sounds.js");
 const { explain } = await import("../src/kids/hints.js");
 const { codeLines, holeCount, inkOf, parseMap, play } = await import("../src/kids/run.js");
+const { scene } = await import("../src/kids/scenes.js");
+const { follow } = await import("../src/kids/lines.js");
 const { makePuzzle, SAYS } = await import("../src/kids/gym.js");
 const studio = await import("../src/kids/code.js");
 const { KID_LANGS, PRAISE, WORDS, L, setKidLang, startLang } = await import("../src/kids/text.js");
@@ -271,6 +273,57 @@ test("stars saved before the animals arrived stay on the levels they were earned
   assert.deepEqual(kid.stars, { 1: 3, 20: 2, 31: 3, 160: 1 });
   assert.equal(migrate(kid), false);
   assert.deepEqual(kid.stars, { 1: 3, 20: 2, 31: 3, 160: 1 });
+});
+
+// ---------------------------------------------------------------- pictures and idea cards
+test("every world but the beach has its picture, drawn without holes", () => {
+  assert.equal(scene("beach"), ""); // a painting
+  for (const id of [...WORLDS.map((w) => w.id).slice(1), "rangoliMap", "band"]) {
+    const art = scene(id);
+    assert.match(art, /^<svg viewBox="0 0 400 300".+<\/svg>$/s, id);
+    assert.doesNotMatch(art, /NaN|undefined|null|\[object/, id);
+  }
+});
+
+test("every idea card names its word, and its sample runs with a picture for every line", async () => {
+  for (const world of WORLDS.slice(1)) {
+    const { teach } = world, spec = teach.demo || {};
+    assert.ok(teach.word, world.id);
+    const lines = teach.code.split("\n");
+    for (const line of lines.filter((l) => l.trim())) assert.ok(explain(line.trim()), `${world.id}: ${line}`);
+    const level = { mode: "tap", stage: spec.draw ? "draw" : spec.map ? "grid" : "show", map: spec.map, goal: {} };
+    const source = [...(spec.before ? [spec.before] : []), teach.code].join("\n");
+    // the card about bugs runs its lines one at a time: the first is the mistake
+    for (const program of spec.each ? lines.slice(1) : [source]) {
+      const result = await play(level, program, spec.answers || [], { trace: true });
+      assert.equal(result.status, "ok", `${world.id}: ${result.error?.message}`);
+      assert.ok(result.events.some((e) => e.k !== "step"), `${world.id}: something happens`);
+    }
+  }
+});
+
+test("running slowly judges a level just as GO does, and marks every line that runs", async () => {
+  for (const level of LEVELS) {
+    const code = codeLines(level, level.solution).join("\n");
+    const slow = await play(level, code, typed(level), { trace: true });
+    assert.ok(slow.win, `level ${level.id}: ${slow.reason}`);
+    const steps = slow.events.filter((e) => e.k === "step");
+    assert.ok(steps.length && steps.every((e) => e.line >= 1 && e.line <= code.split("\n").length), `level ${level.id}`);
+  }
+});
+
+test("a slow run says a line the first two times it comes round, then only shows it", async () => {
+  const code = ["for i in range(4):", "    right()"];
+  const events = [{ k: "step", line: 1 }, ...Array.from({ length: 4 }, () => [{ k: "step", line: 2 }, { k: "move", line: 2 }]).flat()];
+  const told = [], lit = [], acted = [];
+  const done = await follow(events, {
+    stage: { apply: async (e) => acted.push(e.k) }, code,
+    light: (i) => lit.push(i), tell: async (_, again) => told.push(again), alive: () => true,
+  });
+  assert.ok(done);
+  assert.deepEqual(told, [false, false, false, true, true]);
+  assert.equal(acted.length, 4);
+  assert.equal(lit.length, events.length);
 });
 
 // ---------------------------------------------------------------- the Puzzle Gym

@@ -371,4 +371,10 @@ export default {
   "Listen to the song. Then make it.": "गाणं ऐक. मग तसंच बनव.",
   "Three lines of Python! You are a coder!": "पायथनच्या तीन ओळी! तू कोडर आहेस!",
   "Listen! Then make the same song.": "ऐक! मग तसंच गाणं बनव.",
+  "Watch": "पाहा",
+  "Slow": "हळू",
+  "Pip wants": "पिपला हवं",
+  "You made": "तू बनवलंस",
+  "Word Book": "शब्दांचे पुस्तक",
+  "Play more to open this word.": "हा शब्द उघडण्यासाठी आणखी खेळ.",
 };

@@ -30,12 +30,15 @@
 
 /* ---------------------------------------------------------------- the top bar */
 .k-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px max(10px, env(safe-area-inset-left)); flex: none; }
-.kid .k-round { min-width: 50px; height: 50px; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #0000001f; display: inline-grid; place-items: center; flex: none; padding: 0; }
-.kid .k-round.wide { padding: 0 18px; }
-.k-emoji { font-size: 1.55rem; line-height: 1; }
-.k-space { width: 50px; flex: none; }
+/* a round button: its picture, with its name written small underneath */
+.kid .k-round { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; min-width: 58px; max-width: 80px; min-height: 56px; padding: 4px 4px 3px; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #0000001f; flex: none; }
+.kid .k-round::before { content: attr(aria-label); order: 2; font: 800 .62rem/1.1 var(--display); color: var(--k-soft); text-align: center; overflow-wrap: break-word; }
+.kid .k-round.wide { flex-direction: row; gap: 8px; max-width: none; min-height: 50px; padding: 0 18px; }
+.kid .k-round.wide::before { content: none; }
+.k-emoji { font-size: 1.45rem; line-height: 1; }
+.k-space { width: 58px; flex: none; }
 .k-where { flex: 1; display: grid; justify-items: center; gap: 4px; min-width: 0; }
-.k-where b { font: 800 1.15rem var(--display); white-space: nowrap; background: #fff; border-radius: 100px; padding: 1px 16px 3px; }
+.k-where b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; font: 800 1.15rem var(--display); white-space: nowrap; background: #fff; border-radius: 100px; padding: 1px 16px 3px; }
 .k-dots { display: flex; gap: 5px; background: #ffffffa6; border-radius: 100px; padding: 3px 8px; }
 .k-dots i { width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 2px #0000001a; }
 .k-dots i.done { background: var(--k-gold); }
@@ -45,11 +48,24 @@
 .k-lang { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 12px; background: #fff; border-radius: 100px; box-shadow: 0 3px 0 #0000001a; flex: none; justify-self: start; }
 .kid .k-lang select { min-height: 38px; max-width: 9em; border: 0; background: #fff; color: var(--k-ink); font: 800 1rem var(--display); cursor: pointer; }
 
+/* narrow phones: three buttons and a title must still fit side by side */
+@media (max-width: 380px) {
+  .k-bar { gap: 6px; }
+  .kid .k-bar .k-round { min-width: 52px; max-width: 74px; padding-inline: 2px; }
+  .kid .k-round::before { font-size: .56rem; }
+  .k-where b { font-size: 1rem; padding-inline: 10px; }
+  .k-dots { gap: 3px; padding-inline: 6px; }
+  .k-dots i { width: 8px; height: 8px; }
+  .kid .k-ask .k-round { min-width: 48px; }
+  .kid .k-ask .k-round::before { content: none; }
+}
+
 /* ---------------------------------------------------------------- what Pip asks */
 .k-ask { display: flex; align-items: center; gap: 8px; width: min(100% - 16px, 1100px); margin: 0 auto; flex: none; }
 .k-ask img { width: 58px; height: 58px; object-fit: contain; flex: none; }
 .k-ask-text { flex: 1; min-width: 0; background: #fff; border-radius: 18px; padding: 10px 14px; font: 800 clamp(1.05rem, 3.6vw, 1.45rem)/1.25 var(--display); box-shadow: 0 4px 0 #00000014; }
 .k-ask-text.oops { background: #fff0e0; color: #9c3d0c; animation: k-shake .4s; }
+.k-ask-text[data-mark]::before { content: attr(data-mark); margin-inline-end: .35em; font-size: 1.15em; }
 
 .k-main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; width: min(100%, 1100px); margin: 0 auto; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); }
 .k-work { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: none; }
@@ -58,14 +74,17 @@
 .k-stage { container-type: size; position: relative; flex: 1; min-height: 150px; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, var(--sky) 0 58%, var(--ground) 58%); border: 4px solid #fff; box-shadow: 0 6px 0 #0000001a; }
 .k-onmap { display: grid; place-items: center; }
 .k-stage.beach { background: #75d9f9 url("../../assets/island.webp") 45% center / cover; }
-.k-deco { position: absolute; bottom: 4px; left: 8px; font-size: min(12cqw, 14cqh, 4rem); line-height: 1; pointer-events: none; }
-.k-deco + .k-deco { left: auto; right: 8px; }
-.k-onmap .k-deco { display: none; } /* half hidden behind the squares, they only look like dirt */
-.k-grid { --cell: min(calc((100cqw - 16px) / var(--w)), calc((100cqh - 16px) / var(--h)), 132px); position: relative; display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-template-rows: repeat(var(--h), var(--cell)); }
+/* the board leaves a rim all round, so that the picture of the world shows */
+.k-grid { --cell: min(calc((100cqw - 30px) / var(--w)), calc((100cqh - 30px) / var(--h)), 112px); position: relative; display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-template-rows: repeat(var(--h), var(--cell)); border-radius: 16px; box-shadow: 0 0 0 5px #fff, 0 10px 0 4px #00000026; }
 .k-tile { position: relative; display: grid; place-items: center; background: var(--ground); box-shadow: inset 0 0 0 2px #ffffffb0; border-radius: 14%; font-size: calc(var(--cell) * .56); line-height: 1; }
 /* shade every other square without dimming what stands on it */
 .k-tile.alt { box-shadow: inset 0 0 0 100vmax #5a32000f, inset 0 0 0 2px #ffffffb0; }
 .k-tile.water { background: #47b6ee; }
+/* pebbles, so that the ground does not look like squared paper */
+.k-tile:nth-child(5n+2):not(.water)::before, .k-tile:nth-child(7n+4):not(.water)::before { content: ""; position: absolute; left: 14%; bottom: 14%; width: 11%; height: 8%; border-radius: 50%; background: #0000001a; box-shadow: calc(var(--cell) * .11) calc(var(--cell) * .03) 0 -1px #00000014; }
+.k-tile:nth-child(5n+2):not(.water)::before { left: auto; right: 24%; bottom: auto; top: 12%; }
+/* where to go */
+.k-tile.home::after { content: ""; position: absolute; inset: 5%; border-radius: inherit; border: 4px solid var(--k-gold); box-shadow: 0 0 10px 2px #ffc93380; animation: k-glow 1.3s ease-in-out infinite; pointer-events: none; }
 .k-wave { color: #fff; opacity: .8; animation: k-bob 1.6s ease-in-out infinite; }
 .k-rock { width: 82%; height: 82%; }
 .k-rock svg { width: 100%; height: 100%; }
@@ -113,6 +132,17 @@
 .k-var b { font: 800 .95rem var(--mono); color: #fff; }
 .k-var.train { background: #5b8fd6; border-color: #2f5fa3; }
 .k-var.pop { animation: k-pop .35s ease-out; }
+
+/* after a mistake: what was wanted, and what happened */
+/* at the top, over the speech bubble it repeats, so that Pip and the friend stay in sight */
+.k-why { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 5; display: grid; gap: 5px; background: #fff; border-radius: 16px; padding: 7px 10px; box-shadow: 0 5px 0 #0000002e; animation: k-pop .35s ease-out; }
+.k-why-row { display: grid; grid-template-columns: minmax(4.2em, auto) 1fr; align-items: center; gap: 8px; }
+.k-why-row b { font: 800 .9rem/1.15 var(--display); color: var(--k-soft); }
+.k-why-row > div { display: flex; flex-wrap: wrap; gap: 4px; }
+.k-card-word { display: inline-flex; align-items: center; gap: 2px; background: #f1edff; border-radius: 10px; padding: 1px 8px; font: 800 1.05rem/1.5 var(--display); white-space: nowrap; }
+.k-why-row:last-child .k-card-word { background: #ffe8d9; }
+.k-why code { background: #1f1a4a; color: #f4f0ff; border-radius: 8px; padding: 1px 9px; font: 800 1.05rem/1.6 var(--mono); }
+.k-item.beckon, .beckon { animation: k-wiggle .5s ease-in-out 4; }
 
 .k-weather { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .k-weather i { position: absolute; top: -10%; left: calc(var(--i) * 7.3% + 2%); font-style: normal; font-size: 1.1rem; opacity: .8; animation: k-fall 2.2s linear infinite; animation-delay: calc(var(--i) * -.37s); }
@@ -219,7 +249,7 @@
 .k-studio .k-work { gap: 6px; overflow-y: auto; }
 .k-studio .k-code { min-height: 76px; max-height: 15dvh; font-size: .9rem; line-height: 1.4; }
 .k-studio .k-go { min-height: 46px; min-width: 120px; padding-inline: 18px; }
-.k-studio .k-actions .k-round { height: 44px; min-width: 44px; }
+.k-studio .k-actions .k-round { min-height: 48px; }
 .k-editor { display: block; width: 100%; height: 100%; min-height: 12dvh; resize: none; border: 0; background: transparent; color: #f4f0ff; font: inherit; white-space: pre; user-select: text; -webkit-user-select: text; outline: 0; }
 /* typing needs more room than tapping does */
 @media (orientation: portrait) { .k-studio .k-code:has(.k-editor) { min-height: 20dvh; max-height: 30dvh; } }
@@ -256,7 +286,8 @@
   .k-studio .k-block code { font-size: .68rem; }
   .kid.k-studio .k-colour { width: 26px; height: 26px; }
   .kid.k-studio .k-go { min-height: 38px; font-size: 1.05rem; }
-  .kid.k-studio .k-actions .k-round { height: 38px; min-width: 38px; }
+  .kid.k-studio .k-actions .k-round { min-height: 38px; min-width: 38px; }
+  .kid.k-studio .k-actions .k-round::before { content: none; }
 }
 /* a phone held sideways: the drawing on the left, everything else packed on the right */
 @media (max-height: 500px) and (orientation: landscape) {
@@ -269,7 +300,7 @@
   .k-studio .k-block code { font-size: .68rem; }
   .kid.k-studio .k-colour { width: 25px; height: 25px; }
   .kid.k-studio .k-go { min-height: 34px; font-size: 1rem; }
-  .kid.k-studio .k-actions .k-round { height: 34px; min-width: 34px; }
+  .kid.k-studio .k-actions .k-round { min-height: 34px; min-width: 34px; }
 }
 @media (min-width: 760px) and (min-height: 501px) {
   .k-block > span { display: inline; }
@@ -299,7 +330,9 @@
   .k-piece b { font-size: .82rem; }
   .k-piece code { font-size: .8rem; }
   .kid .k-go { min-height: 48px; font-size: 1.2rem; }
-  .kid .k-round { height: 44px; min-width: 44px; }
+  .kid .k-round { min-height: 48px; min-width: 52px; padding-block: 2px; }
+  .kid .k-round .icon { width: 22px; height: 22px; }
+  .kid .k-round .k-emoji { font-size: 1.25rem; }
   .k-bar { padding-block: 5px; }
   .k-main { gap: 7px; padding-top: 7px; }
 }
@@ -314,7 +347,8 @@
   .k-play .k-ask img { display: none; }
   .k-play .k-ask-text { padding: 4px 10px; font-size: .98rem; line-height: 1.2; }
   .k-play .k-main { grid-column: 1 / -1; min-height: 0; width: 100%; padding: 2px 8px 6px; gap: 10px; }
-  .kid .k-round { height: 38px; min-width: 38px; border-radius: 12px; }
+  .kid .k-round { min-height: 38px; min-width: 38px; border-radius: 12px; }
+  .kid .k-round::before { content: none; }
   .k-play .k-emoji { font-size: 1.2rem; }
   .k-play .k-work { justify-content: flex-start; gap: 5px; padding-bottom: 4px; }
   .k-play .k-code { font-size: .86rem; line-height: 1.3; max-height: 40dvh; min-height: 0; flex: 0 1 auto; padding: 4px 8px; }
@@ -338,10 +372,28 @@
 
 /* ---------------------------------------------------------------- cards over the screen */
 .k-over { position: absolute; inset: 0; background: #1d1648b3; display: grid; place-items: center; padding: 14px; z-index: 30; animation: k-fade .2s; }
-.k-card { width: min(100%, 460px); max-height: 100%; overflow-y: auto; background: #fff; border-radius: 28px; padding: 18px; display: grid; justify-items: center; gap: 10px; text-align: center; box-shadow: 0 10px 0 #00000030; animation: k-pop .35s ease-out; font-size: 1.15rem; }
-.k-card .k-actions { margin-top: 4px; width: 100%; }
+.k-card { width: min(100%, 460px); max-height: 100%; overflow-y: auto; background: #fff; border-radius: 28px; padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; text-align: center; box-shadow: 0 10px 0 #00000030; animation: k-pop .35s ease-out; font-size: 1.15rem; }
+/* long words in some languages: the big button gives way, or moves to a line of its own */
+.k-card .k-actions { margin-top: 4px; width: 100%; flex-wrap: wrap; }
+.kid .k-card .k-actions .k-go { flex: 1 1 100px; max-width: 280px; min-width: 0; padding-inline: 14px; }
 .k-big { font-size: 4rem; line-height: 1; }
-.k-sample { margin: 0; background: #1f1a4a; color: #f4f0ff; border-radius: 16px; padding: 10px 18px; font: 700 1.2rem/1.5 var(--mono); text-align: start; }
+.k-sample { justify-self: stretch; list-style: none; margin: 0; background: #1f1a4a; color: #f4f0ff; border-radius: 16px; padding: 8px 12px; font: 700 1.15rem/1.6 var(--mono); text-align: start; overflow-x: auto; }
+.k-sample li { display: flex; align-items: center; white-space: pre; border-radius: 8px; padding-inline: 4px; }
+.k-sample li.now { background: #ffd84d40; box-shadow: inset 4px 0 0 var(--k-gold); }
+.k-sample li.bad { background: #ff5d6247; box-shadow: inset 4px 0 0 #ff5d62; }
+/* the idea card: a little stage that runs the sample, above the sample itself */
+.k-card .k-stage { justify-self: stretch; flex: none; height: clamp(110px, 22dvh, 200px); min-height: 0; border-width: 3px; box-shadow: none; }
+.k-card.k-teach { display: flex; flex-direction: column; overflow: hidden; }
+/* the faded edge says "there is more below"; the padding keeps the last words clear of it */
+.k-teach-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: inherit; padding-bottom: 14px; mask-image: linear-gradient(#000 calc(100% - 16px), #0000); }
+.k-card.k-teach .k-parts { flex-wrap: nowrap; justify-self: stretch; }
+.kid .k-card.k-teach .k-part { flex: 1 1 0; min-width: 0; max-width: 180px; align-content: start; }
+.k-card.k-teach > .k-actions { flex: none; }
+/* on a phone the big button has a whole line, so no word ever spills out of it */
+@media (max-width: 480px) { .kid .k-card.k-teach .k-actions .k-go { flex-basis: 100%; max-width: none; } }
+@media (max-width: 380px) { .k-card .k-sample { font-size: .9rem; padding-inline: 6px; } }
+.k-lesson { justify-self: stretch; display: grid; gap: 4px; }
+.k-caption { min-height: 1.5em; font: 800 1.1rem/1.4 var(--display); color: var(--k-purple); }
 .k-stars { font-size: 3rem; display: flex; gap: 6px; }
 .k-stars span { animation: k-pop .45s ease-out both; }
 .k-stars span:nth-child(2) { animation-delay: .18s; transform: translateY(-8px); }
@@ -403,25 +455,48 @@
 .k-mapscreen { background: linear-gradient(180deg, #cdeeff, #f6f3ff 40%); }
 .k-scroll { flex: 1; min-height: 0; overflow-y: auto; width: min(100%, 720px); margin: 0 auto; padding: 6px 12px 30px; display: flex; flex-direction: column; gap: 14px; }
 .k-scroll > * { flex: none; }
-.k-world { background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 6px 0 var(--k-line); }
-.k-world-head { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: linear-gradient(180deg, var(--sky), var(--ground)); }
-.k-world-head > div { flex: 1; min-width: 0; }
-.k-world-head h2, .k-world-head p { background: #ffffffe0; display: table; border-radius: 8px; padding: 0 8px; }
-.k-world-head p { margin-top: 3px; font-size: .95rem; }
-.k-world-head > b { background: #fff; border-radius: 100px; padding: 3px 10px; font: 800 1rem var(--display); }
 .k-world-icon { font-size: 2.4rem; line-height: 1; }
-.k-world.shut .k-world-head { filter: grayscale(.7); }
-.k-levels { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 12px; }
-.kid .k-dot { display: grid; justify-items: center; align-content: center; min-height: 62px; border-radius: 18px; background: #f0ebff; box-shadow: 0 4px 0 #d8cff5; font-size: 1.25rem; padding: 4px 0; }
-.k-dot i { font-style: normal; font-size: .62rem; min-height: .9rem; letter-spacing: -1px; }
-.kid .k-dot.done { background: #fff1bd; box-shadow: 0 4px 0 #e7c95f; }
-.kid .k-dot.next { background: var(--k-green); color: #fff; box-shadow: 0 4px 0 #12754a; animation: k-pulse 1.3s ease-in-out infinite; }
-.kid .k-dot.shut { background: #f1eff6; box-shadow: none; opacity: .65; }
-.kid .k-playground { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 22px; background: #ffe7f2; box-shadow: 0 5px 0 #f3b9d5; font-size: 1.25rem; text-align: start; }
+/* a land of the trail: its picture, its signpost and ten stepping stones */
+.k-land { background: var(--ground); border-radius: 26px; overflow: hidden; box-shadow: 0 6px 0 #0000001a; content-visibility: auto; contain-intrinsic-size: auto 500px; }
+.k-land-pic { height: 150px; background: var(--sky); }
+.k-land-pic svg { display: block; width: 100%; height: 100%; }
+.k-land.beach .k-land-pic { background: #75d9f9 url("../../assets/island.webp") 45% 72% / cover; }
+.k-land.shut .k-land-pic { filter: grayscale(.8); }
+.k-sign { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; width: min(100% - 20px, 460px); margin: -30px auto 0; padding: 8px 12px; background: #fff; border-radius: 18px; box-shadow: 0 5px 0 #0000001f; }
+.k-sign > div { flex: 1; min-width: 0; }
+.kid .k-sign h2 { font-size: 1.25rem; }
+.k-sign p { font-size: .95rem; line-height: 1.25; color: var(--k-soft); }
+.k-sign > b { background: #f0ebff; border-radius: 100px; padding: 3px 10px; font: 800 1rem var(--display); }
+.k-trail { position: relative; height: 338px; max-width: 520px; margin: -20px auto 0; }
+.k-path { position: absolute; inset: 0; width: 100%; height: 100%; }
+.k-path path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.k-path .way { stroke: #ffffffd9; stroke-width: 16px; }
+.k-path .walked { stroke: var(--k-gold); stroke-width: 9px; }
+.kid .k-stone { position: absolute; translate: -50% -50%; width: 58px; height: 58px; padding: 0; border-radius: 50%; display: grid; place-content: center; justify-items: center; background: #fff; box-shadow: 0 6px 0 #0000002e; font-size: 1.3rem; line-height: 1.1; }
+.k-stone i { font-style: normal; font-size: .52rem; min-height: .6rem; letter-spacing: -1px; line-height: 1; }
+.kid .k-stone.last { width: 68px; height: 68px; }
+.k-stone.last i { font-size: .7rem; }
+.kid .k-stone.done { background: #fff1bd; box-shadow: 0 6px 0 #d9ad33; }
+.kid .k-stone.shut { background: #ffffffb8; color: #8e89a8; box-shadow: 0 4px 0 #0000001a; }
+.kid .k-stone.next { z-index: 2; background: var(--k-green); color: #fff; box-shadow: 0 6px 0 #12754a, 0 0 0 6px #ffffffe6; animation: k-pulse 1.3s ease-in-out infinite; }
+.k-here { position: absolute; bottom: 74%; left: 50%; width: 68px; height: 68px; margin-left: -34px; object-fit: contain; pointer-events: none; filter: drop-shadow(0 3px 2px #00000040); animation: k-bob 1.6s ease-in-out infinite; }
+/* the word book */
+.k-book { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.kid .k-entry { display: grid; grid-template-rows: 78px auto 1fr; justify-items: center; gap: 6px; padding: 0 0 10px; border-radius: 20px; overflow: hidden; background: #fff; box-shadow: 0 5px 0 var(--k-line); }
+.k-thumb { justify-self: stretch; }
+.k-thumb svg { display: block; width: 100%; height: 100%; }
+.k-entry code { background: #1f1a4a; color: #f4f0ff; border-radius: 10px; padding: 1px 12px; font: 800 1.2rem/1.6 var(--mono); }
+.k-entry b { font: 800 .9rem/1.2 var(--display); padding: 0 8px; }
+.kid .k-entry.shut { background: #f1eff6; box-shadow: none; }
+.k-entry.shut .k-thumb { filter: grayscale(1); opacity: .45; }
+.k-entry.shut code { opacity: .45; }
+/* the doors to the places with no levels */
+.k-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kid .k-playground { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 8px 12px; border-radius: 22px; background: #ffe7f2; box-shadow: 0 5px 0 #f3b9d5; font-size: 1.1rem; line-height: 1.15; text-align: center; }
 .kid .k-playground.gym { background: #e4f7ea; box-shadow: 0 5px 0 #b4ddc0; }
 .kid .k-playground.studio { background: #ece6ff; box-shadow: 0 5px 0 #c9bdf2; }
 .kid .k-playground.band { background: #fff2d6; box-shadow: 0 5px 0 #efd49a; }
-.k-playground span:last-child { margin-inline-start: auto; font: 700 .9rem var(--body); color: var(--k-soft); }
+.k-playground span:last-child { font: 700 .82rem/1.2 var(--body); color: var(--k-soft); }
 .k-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
 .kid .k-slot { aspect-ratio: 1; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 var(--k-line); font-size: 2.1rem; padding: 0; }
 .kid .k-slot.shut { background: #ebe8f5; box-shadow: none; color: #a9a4c4; font-size: 1rem; cursor: default; }
@@ -456,7 +531,6 @@
 .k-face.beast svg { width: 100%; height: 100%; }
 .k-mini { display: inline-block; width: 1.2em; height: 1.2em; margin-inline-end: .15em; vertical-align: -.25em; }
 .kid .k-hear { align-self: center; flex: none; background: #fff; border-radius: 100px; padding: 5px 16px; font-size: 1rem; box-shadow: 0 4px 0 #0000001f; z-index: 2; }
-.kid .k-demo { width: 6.5rem; height: 6.5rem; flex: none; }
 .k-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .kid .k-part { display: grid; justify-items: center; gap: 2px; min-width: 112px; padding: 6px 10px 8px; border-radius: 16px; background: #f1edff; box-shadow: 0 4px 0 #d8cff5; }
 .k-mark { font-size: 1.5rem; line-height: 1.1; }
@@ -464,7 +538,6 @@
 .k-part small { font: 700 .85rem/1.2 var(--body); color: var(--k-soft); }
 .k-sticker { cursor: pointer; }
 @media (max-height: 700px) {
-  .kid .k-demo { width: 4rem; height: 4rem; }
   .k-card .k-parts { gap: 6px; }
   .kid .k-part { min-width: 96px; padding: 3px 8px 5px; }
   .k-mark { font-size: 1.1rem; }
@@ -473,7 +546,11 @@
   .k-face.beast { width: 38px; height: 32px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .kid .k-demo, .k-card .k-parts small { display: none; }
+  .k-card .k-parts small { display: none; }
+  /* the stage goes beside the words */
+  .k-card.k-teach { width: min(100%, 760px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; column-gap: 14px; }
+  .k-card.k-teach > * { grid-column: 2; }
+  .k-card.k-teach > .k-stage { grid-column: 1; grid-row: 1 / span 2; height: 100%; min-height: 200px; }
   .k-face.beast { width: 28px; height: 24px; }
   .kid .k-hear { font-size: .85rem; padding: 2px 10px; }
 }
@@ -481,21 +558,19 @@
 /* ---------------------------------------------------------------- scenery */
 .k-stage { isolation: isolate; }
 .k-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.k-hills { position: absolute; left: 0; bottom: 41.6%; width: 100%; height: 15cqh; fill: var(--ground); filter: brightness(.92) saturate(1.1); }
-.k-sun { position: absolute; top: 7%; right: 7%; width: min(13cqmin, 58px); aspect-ratio: 1; border-radius: 50%; background: #ffd84d; box-shadow: 0 0 0 7px #ffd84d52, 0 0 0 15px #ffd84d24; animation: k-bob 4s ease-in-out infinite; }
+.k-scene, .k-scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .k-cloud { position: absolute; top: 11%; left: 0; width: max(16cqw, 56px); aspect-ratio: 3.4; border-radius: 100px; background: #fff; opacity: .88; animation: k-drift 48s linear -9s infinite; }
 .k-cloud::before, .k-cloud::after { content: ""; position: absolute; aspect-ratio: 1; border-radius: 50%; background: inherit; }
 .k-cloud::before { left: 16%; bottom: 36%; width: 46%; }
 .k-cloud::after { right: 15%; bottom: 40%; width: 33%; }
 .k-cloud.two { top: 27%; width: max(11cqw, 40px); opacity: .7; animation-duration: 66s; animation-delay: -41s; }
-.k-moon { position: absolute; top: 8%; right: 9%; width: min(13cqmin, 54px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset -13px 5px 0 #fff3b0; rotate: -18deg; }
 .k-twinkle { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: k-blink 2.4s ease-in-out calc(var(--i) * -.31s) infinite; }
 .k-balloons { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .k-balloons i { position: absolute; bottom: -14%; left: calc(var(--i) * 11% + 2%); font-style: normal; font-size: 2.8rem; filter: hue-rotate(calc(var(--i) * 47deg)); animation: k-rise 4.6s ease-in calc(var(--i) * .24s) both; }
 .k-over .k-card { position: relative; z-index: 1; }
 
 /* ---------------------------------------------------------------- the animal band */
-.k-bandstage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); align-items: center; justify-items: center; padding: 4px; background: radial-gradient(circle at 50% 0, #fff6 0 30%, transparent 62%), linear-gradient(180deg, var(--sky) 0 58%, var(--ground) 58%); }
+.k-bandstage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); align-items: center; justify-items: center; padding: 4px 9cqw; }
 .kid .k-bandstage .k-player { font-size: min(19cqw, 29cqh, 6.5rem); align-content: center; gap: 0; max-width: 100%; }
 .k-player small { font: 800 clamp(.8rem, 4.5cqw, 1.1rem)/1.1 var(--mono); background: #ffffffe6; border-radius: 100px; padding: 0 8px 1px; }
 .k-bandscreen .k-stage { min-height: 170px; }
@@ -518,6 +593,7 @@
 
 /* ---------------------------------------------------------------- movement */
 @keyframes k-bob { 50% { translate: 0 -5%; } }
+@keyframes k-glow { 50% { opacity: .35; transform: scale(.9); } }
 @keyframes k-hop { 45% { transform: translateY(-24%) rotate(5deg); } }
 @keyframes k-jump { 40% { transform: translateY(-38%); } 70% { transform: translateY(0) scale(1.08, .9); } }
 @keyframes k-clap { 25%, 75% { transform: scale(1.14, .92); } 50% { transform: scale(.94, 1.08); } }

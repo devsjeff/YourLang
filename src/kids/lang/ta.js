@@ -371,4 +371,10 @@ export default {
   "Listen to the song. Then make it.": "பாடலைக் கேள். பிறகு அதை உருவாக்கு.",
   "Three lines of Python! You are a coder!": "பைதானின் மூன்று வரிகள்! நீ ஒரு கோடர்!",
   "Listen! Then make the same song.": "கேள்! பிறகு அதே பாடலை உருவாக்கு.",
+  "Watch": "பார்",
+  "Slow": "மெதுவாக",
+  "Pip wants": "பிப் கேட்பது",
+  "You made": "நீ செய்தது",
+  "Word Book": "சொல் புத்தகம்",
+  "Play more to open this word.": "இந்தச் சொல்லைத் திறக்க இன்னும் விளையாடு.",
 };

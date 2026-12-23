@@ -8,6 +8,7 @@ export const app = {
   studio: () => {},           // write your own code
   band: () => {},             // make songs out of animal calls, with code
   stickers: () => {},         // the sticker book
+  wordBook: () => {},         // every Python word met so far
   grownups: () => {},         // progress and settings, behind a sum
   home: (tab) => {},          // the older game for bigger kids: show its main tabs
   beach: (index) => {},       // open a Robot Beach level

@@ -12,8 +12,10 @@ account. It sends nothing anywhere; the only thing it ever asks for is its own f
 
 ## The 160 levels
 
-Every level is real Python, run by the interpreter in `src/engine`. One new idea per world of ten,
-shown once on a picture card before it is used:
+Every level is real Python, run by the interpreter in `src/engine`. One new idea per world of ten.
+Before it is used, its card **runs a live example**: each line lights up, a caption says what it does,
+and Pip does it. The map is a trail through sixteen lands, each with its own picture, and Pip stands
+on the next stepping stone.
 
 | Levels | World | What the child learns |
 | --- | --- | --- |
@@ -38,11 +40,16 @@ For a young child:
 
 - **Nothing has to be read.** Instructions and what Pip prints are spoken with the device's own voice.
 - **Nothing is lost.** A wrong try gets a gentle "try again"; after two, the hand shows the next tap.
+- **Mistakes in pictures.** "Pip wants 🐮 moo / you made 🐱 meow", the same line with and without its
+  quotes, a red line where Pip bumped, and the goal waving when Pip stops short.
+- **The turtle.** 🐢 runs the child's own code one line at a time, and Pip says what each line does.
+- **Buttons with names.** Every round button has its name written under its picture.
 - **Code in pictures.** Every line of code has a small picture button. Tapping it says in plain words
   what that line does: `range(3)` is "Do it 3 times".
 - **Animals that talk.** The animals are drawn in the app, open their mouths when they call, and can
   be tapped to hear them. The calls are made by the browser as they play; there are no sound files.
-- **Something to collect.** Up to three stars and one sticker for every level.
+- **Something to collect.** Up to three stars and one sticker for every level, and a **Word Book** of
+  every Python word met so far, each with its picture and its live example.
 - **No end.** The **Puzzle Gym** makes new puzzles (paths, loop counts, bugs, variables, times
   tables, animal songs) that grow as more are solved. In the **Animal Band** each tap on an animal adds
   a `print` line, and repeats turn a few lines into a song. The **Code Studio** draws whatever the
@@ -77,12 +84,14 @@ show up on a normal reload.
 | `src/kids/levels.js`, `levels_more.js`, `make.js` | The sixteen worlds, the 160 levels, the stickers |
 | `src/kids/run.js` | Turns the child's pieces into Python, runs it, decides if it won. No screen code |
 | `src/kids/play.js`, `stage.js` | The level screen, and what Pip does on it |
+| `src/kids/scenes.js` | The picture of each world, drawn in SVG |
+| `src/kids/lines.js`, `demo.js`, `wordbook.js` | Lines of code that light up and explain themselves; the idea cards; the Word Book |
 | `src/kids/gym.js` | Puzzles made on the spot, built backwards from their answers |
 | `src/kids/studio.js`, `code.js` | The Code Studio screen, and the program the buttons build |
 | `src/kids/band.js` | The Animal Band screen |
 | `src/kids/animals.js`, `hints.js` | The drawn animals; what each line of code means in plain words |
 | `src/lib/animal_sounds.js` | The animal calls, built with Web Audio |
-| `src/kids/menu.js`, `progress.js` | Welcome, map, stickers, grown-ups; saved stars |
+| `src/kids/menu.js`, `trail.js`, `progress.js` | Welcome, map and its trail, stickers, grown-ups; saved stars |
 | `src/kids/voice.js`, `text.js`, `lang/`, `src/styles/kids.css` | Pip's voice, the words in each language, the look |
 
 `tests/kids.test.mjs` plays every level and checks that each answer wins and each wrong choice does

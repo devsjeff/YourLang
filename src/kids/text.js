@@ -156,6 +156,12 @@ export const WORDS = {
   spiral: ["Spiral", "घुमावदार"],
   studioEmpty: ["Tap a button to write code", "कोड लिखने के लिए बटन दबाओ"],
   language: ["Language", "भाषा"],
+  watch: ["Watch", "देखो"],
+  slow: ["Slow", "धीरे"],
+  wants: ["Pip wants", "पिप चाहता है"],
+  made: ["You made", "तुमने बनाया"],
+  wordBook: ["Word Book", "शब्दों की किताब"],
+  playMore: ["Play more to open this word.", "ये शब्द खोलने के लिए और खेलो।"],
   noVoice: ["This device cannot speak this language yet.", "यह डिवाइस अभी यह भाषा नहीं बोल सकता।"],
 };
 

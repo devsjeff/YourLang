@@ -11,10 +11,10 @@ const HELLO = ["hello = {", '    "India": "namaste",', '    "Japan": "konnichiwa
 
 export const MORE_WORLDS = [
   {
-    id: "rangoli", deco: ["🪔", "🌸"], icon: "🎨", sky: "#ffd9a0", ground: "#e2906b", name: ["Rangoli Art", "रंगोली कला"],
+    id: "rangoli", icon: "🎨", sky: "#ffd9a0", ground: "#e2906b", name: ["Rangoli Art", "रंगोली कला"],
     idea: ["Draw pictures with code", "कोड से चित्र बनाओ"],
     teach: {
-      icon: "✏️", code: "forward(100)\nturn_right(90)",
+      icon: "✏️", code: "forward(100)\nturn_right(90)", word: "forward()", demo: { draw: true },
       say: ["I can draw! forward makes a line. turn_right turns me around a corner.", "मैं चित्र बना सकता हूँ! forward से लाइन बनती है। turn_right से मैं मुड़ता हूँ।"],
     },
     levels: [
@@ -40,10 +40,10 @@ export const MORE_WORLDS = [
     ],
   },
   {
-    id: "bugs", deco: ["🐞", "🩹"], icon: "🐞", sky: "#c9f2e4", ground: "#bfe3ff", name: ["Bug Hospital", "बग अस्पताल"],
+    id: "bugs", icon: "🐞", sky: "#c9f2e4", ground: "#bfe3ff", name: ["Bug Hospital", "बग अस्पताल"],
     idea: ["Find the mistake and fix it", "गलती ढूँढो और ठीक करो"],
     teach: {
-      icon: "🔍", code: 'print(hi)\nprint("hi")',
+      icon: "🔍", code: 'print(hi)\nprint("hi")', word: "bug 🐞", demo: { each: true },
       say: ["A mistake in code is called a BUG. Tap the wrong line. Then pick the right one.", "कोड की गलती को BUG कहते हैं। गलत लाइन दबाओ। फिर सही लाइन चुनो।"],
     },
     levels: [
@@ -73,10 +73,10 @@ export const MORE_WORLDS = [
     ],
   },
   {
-    id: "cricket", deco: ["🏏", "🏆"], icon: "🏏", sky: "#bfe6ff", ground: "#9fdc7a", name: ["Cricket Ground", "क्रिकेट मैदान"],
+    id: "cricket", icon: "🏏", sky: "#bfe6ff", ground: "#9fdc7a", name: ["Cricket Ground", "क्रिकेट मैदान"],
     idea: ["while: keep going until done", "while: पूरा होने तक करते रहो"],
     teach: {
-      icon: "🔄", code: "while runs < 4:\n    runs = runs + 1",
+      icon: "🔄", code: "while runs < 4:\n    runs = runs + 1", word: "while", demo: { before: "runs = 0" },
       say: ["while means: keep doing it, as long as it is true. Then stop.", "while का मतलब: जब तक बात सच है, करते रहो। फिर रुक जाओ।"],
     },
     levels: [
@@ -104,10 +104,10 @@ export const MORE_WORLDS = [
     ],
   },
   {
-    id: "tour", deco: ["🗼", "🛕"], icon: "🌍", sky: "#cfe0ff", ground: "#ffe2b8", name: ["World Tour", "दुनिया की सैर"],
+    id: "tour", icon: "🌍", sky: "#cfe0ff", ground: "#ffe2b8", name: ["World Tour", "दुनिया की सैर"],
     idea: ["A dictionary finds things by name", "डिक्शनरी नाम से चीज़ ढूँढती है"],
     teach: {
-      icon: "📖", code: 'hello = {"India": "namaste"}\nprint(hello["India"])',
+      icon: "📖", code: 'hello = {"India": "namaste"}\nprint(hello["India"])', word: "{ }",
       say: ["A dictionary keeps pairs. Say the name, and get its partner!", "डिक्शनरी जोड़ियाँ रखती है। नाम बोलो, उसका साथी मिलेगा!"],
     },
     levels: [
@@ -137,10 +137,10 @@ export const MORE_WORLDS = [
     ],
   },
   {
-    id: "games", deco: ["🎲", "🎮"], icon: "🎮", sky: "#c9c4ff", ground: "#9a8ee6", name: ["Game Maker", "गेम बनाओ"],
+    id: "games", icon: "🎮", sky: "#c9c4ff", ground: "#9a8ee6", name: ["Game Maker", "गेम बनाओ"],
     idea: ["Make your own games", "अपने गेम बनाओ"],
     teach: {
-      icon: "🎮", code: 'name = input("Your name: ")\nprint("Hi " + name)',
+      icon: "🎮", code: 'name = input("Your name: ")\nprint("Hi " + name)', word: "input()", demo: { answers: ["Asha"] },
       say: ["Now make games! input asks a question and waits for your answer.", "अब गेम बनाओ! input सवाल पूछता है और तुम्हारे जवाब का इंतज़ार करता है।"],
     },
     levels: [

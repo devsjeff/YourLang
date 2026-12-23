@@ -6,10 +6,11 @@ import { configureSound, sfx } from "../lib/sound.js";
 import { LANGS, setLang } from "../lib/strings.js";
 import { me, save } from "../lib/store.js";
 import { LEVELS, STICKERS, WORLDS } from "./levels.js";
-import { doneCount, eraseKid, nextId, solvedCount, starCount, starsOf, unlocked } from "./progress.js";
+import { doneCount, eraseKid, nextId, solvedCount, starCount, starsOf } from "./progress.js";
 import { KID_LANGS, L, kidLang, markLang, setKidLang, w } from "./text.js";
 import { animalIn } from "./animals.js";
 import { creature, sing } from "./stage.js";
+import { land } from "./trail.js";
 import { canSpeak, hush, say } from "./voice.js";
 
 const root = () => document.getElementById("app");
@@ -59,6 +60,7 @@ export function welcome() {
       h("p", { class: "k-start-label", text: started ? w("playLevel", nextId()) : w("play") }),
       started ? h("div", { class: "k-row" },
         button("k-chip", () => { sfx.click(); app.kidMap(); }, w("map"), h("span", { text: `🗺️ ${w("map")}` })),
+        button("k-chip", () => { sfx.click(); app.wordBook(); }, w("wordBook"), h("span", { text: `📖 ${w("wordBook")}` })),
         button("k-chip", () => { sfx.click(); app.stickers(); }, w("stickers"), h("span", { text: `🎁 ${w("stickers")}` }))) : null),
     button("k-grown", () => { sfx.click(); app.grownups(); }, w("grownups"), h("span", { text: `👨‍👩‍👧 ${w("grownups")}` }))));
 }
@@ -70,39 +72,30 @@ const card = (kind, open, emoji, title, sub) => button(`k-playground ${kind}`, (
 // ---------------------------------------------------------------- the map
 export function kidMap(focus) {
   const next = nextId();
-  const worlds = WORLDS.map((world, i) => {
-    const levels = LEVELS.slice(i * 10, i * 10 + 10);
-    const got = levels.filter((l) => starsOf(l.id)).length;
-    return h("section", { class: `k-world${unlocked(levels[0].id) ? "" : " shut"}`, id: `world-${i}`, style: `--sky:${world.sky};--ground:${world.ground}` },
-      h("div", { class: "k-world-head" },
-        h("span", { class: "k-world-icon", text: world.icon }),
-        h("div", {}, h("h2", { text: L(world.name) }), h("p", { text: L(world.idea) })),
-        h("b", { text: got === 10 ? "🏆" : `${got}/10` })),
-      h("div", { class: "k-levels" }, levels.map((level) => {
-        const open = unlocked(level.id), done = starsOf(level.id) > 0;
-        return button(`k-dot${done ? " done" : open ? "" : " shut"}${level.id === next ? " next" : ""}`,
-          () => (open ? (sfx.pop(), app.level(level.id)) : (sfx.oops(), toast(w("locked")), say(w("locked")))),
-          w("level", level.id),
-          h("span", { text: open ? String(level.id) : "🔒" }),
-          h("i", { text: done ? "⭐".repeat(starsOf(level.id)) : "" }));
-      })));
-  });
+  const pick = (id, open) => (open ? (sfx.pop(), app.level(id)) : (sfx.oops(), toast(w("locked")), say(w("locked"))));
+  const lands = WORLDS.map((world, i) => land(world, LEVELS.slice(i * 10, i * 10 + 10), next, pick));
   const screen = mount(h("div", { class: "kid k-mapscreen" },
-    bar(`⭐ ${starCount()}`, button("k-round", () => { sfx.click(); app.stickers(); }, w("stickers"), h("span", { class: "k-emoji", text: "🎁" }))),
+    bar(`⭐ ${starCount()}`,
+      button("k-round", () => { sfx.click(); app.wordBook(); }, w("wordBook"), h("span", { class: "k-emoji", text: "📖" })),
+      button("k-round", () => { sfx.click(); app.stickers(); }, w("stickers"), h("span", { class: "k-emoji", text: "🎁" }))),
     h("div", { class: "k-scroll" },
       h("div", { class: "k-row" },
         button("k-go ready", () => { sfx.pop(); app.level(next); }, w("playLevel", next), icon("play"), h("span", { text: w("playLevel", next) })),
         languages(() => kidMap(focus))),
-      next > 3 || me.kid.all ? [
+      next > 3 || me.kid.all ? h("div", { class: "k-doors" },
         card("play", () => app.level(0), "🎪", w("playground"), w("playgroundSub")),
-        card("gym", () => app.gym(), "🧩", w("gym"), solvedCount() ? `${w("gymSub")} · ✅ ${solvedCount()}` : w("gymSub")),
+        card("gym", () => app.gym(), "🧩", w("gym"), solvedCount() ? `${w("gymSub")} ✅ ${solvedCount()}` : w("gymSub")),
         card("studio", () => app.studio(), "🎨", w("studio"), w("studioSub")),
-        card("band", () => app.band(), "🎵", w("band"), w("bandCard")),
-      ] : null,
-      worlds)));
-  const here = screen.querySelector(`#world-${focus ?? Math.floor((next - 1) / 10)}`);
+        card("band", () => app.band(), "🎵", w("band"), w("bandCard"))) : null,
+      lands)));
+  // show where Pip is (or the land that was asked for)
   const scroller = screen.querySelector(".k-scroll");
-  if (here && scroller) scroller.scrollTop = Math.max(0, here.offsetTop - scroller.offsetTop - 90);
+  const here = Math.floor((next - 1) / 10);
+  const target = focus === undefined || focus === here ? next > 3 && screen.querySelector(".k-stone.next") : lands[focus];
+  if (target) {
+    const from = target.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollTop += from - (target.matches(".k-land") ? 8 : scroller.clientHeight / 2);
+  }
 }
 
 // ---------------------------------------------------------------- stickers

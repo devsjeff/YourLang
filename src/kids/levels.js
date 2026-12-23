@@ -73,10 +73,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "jungle", deco: ["🌴", "🌺"], icon: "🌴", sky: "#b8ecc1", ground: "#d7f2a6", name: ["Jungle Plans", "जंगल की योजना"],
+    id: "jungle", icon: "🌴", sky: "#b8ecc1", ground: "#d7f2a6", name: ["Jungle Plans", "जंगल की योजना"],
     idea: ["Make a plan, then press GO", "पहले योजना, फिर GO"],
     teach: {
-      icon: "🗺️", code: "right()\nright()",
+      icon: "🗺️", code: "right()\nright()", word: "right()", demo: { map: ["P.."] },
       say: ["Now we make a PLAN. Put the arrows in a row. Then press GO. I do them one by one.", "अब हम योजना बनाएँगे। तीर एक के बाद एक रखो। फिर GO दबाओ। मैं एक-एक करके करूँगा।"],
     },
     levels: [
@@ -105,10 +105,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "friends", deco: ["🌾", "🌻"], icon: "🐮", sky: "#bfe8ff", ground: "#a8dd72", name: ["Animal Friends", "जानवर दोस्त"],
+    id: "friends", icon: "🐮", sky: "#bfe8ff", ground: "#a8dd72", name: ["Animal Friends", "जानवर दोस्त"],
     idea: ["print() says it out loud", "print() ज़ोर से बोलता है"],
     teach: {
-      icon: "🐮", code: 'print("moo")',
+      icon: "🐮", code: 'print("moo")', word: "print()", demo: { friend: "🐮" },
       parts: [
         ["print", "📣", ["say it out loud", "ज़ोर से बोलो"]],
         ['"moo"', "💬", ["the sound to say", "जो आवाज़ बोलनी है"]],
@@ -142,10 +142,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "town", deco: ["🏠", "🌳"], icon: "🎤", sky: "#ffd6e8", ground: "#ffe9b8", name: ["Talking Town", "बोलता शहर"],
+    id: "town", icon: "🎤", sky: "#ffd6e8", ground: "#ffe9b8", name: ["Talking Town", "बोलता शहर"],
     idea: ["print() can say any words", "print() कोई भी शब्द बोलता है"],
     teach: {
-      icon: "💬", code: 'print("hi")',
+      icon: "💬", code: 'print("hi")', word: '"hi"',
       say: ["You know print! It can say any words. Keep them inside the quotes.", "तुम print जानते हो! ये कोई भी शब्द बोल सकता है। शब्द निशानों के अंदर रखो।"],
     },
     levels: [
@@ -176,10 +176,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "fair", deco: ["🎠", "🎈"], icon: "🎡", sky: "#cdd9ff", ground: "#ffd9a8", name: ["Fun Fair", "मज़े का मेला"],
+    id: "fair", icon: "🎡", sky: "#cdd9ff", ground: "#ffd9a8", name: ["Fun Fair", "मज़े का मेला"],
     idea: ["Say it once, Pip repeats it", "एक बार बोलो, पिप बार-बार करे"],
     teach: {
-      icon: "🔁", code: "for i in range(3):\n    clap()",
+      icon: "🔁", code: "for i in range(3):\n    clap()", word: "for",
       say: ["Tap, tap, tap is slow. Say REPEAT! range 3 means three times.", "बार-बार दबाना धीमा है। दोहराओ! range 3 मतलब तीन बार।"],
     },
     levels: [
@@ -208,10 +208,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "farm", deco: ["🌳", "🌻"], icon: "🍎", sky: "#bfe9ff", ground: "#c9ee9a", name: ["Apple Farm", "सेब का बाग"],
+    id: "farm", icon: "🍎", sky: "#bfe9ff", ground: "#c9ee9a", name: ["Apple Farm", "सेब का बाग"],
     idea: ["Pip can count", "पिप गिन सकता है"],
     teach: {
-      icon: "🔢", code: "print(2 + 1)",
+      icon: "🔢", code: "print(2 + 1)", word: "2 + 1", demo: { items: "🍎🍎 🍎" },
       say: ["I can count! Numbers do not need quotes. Plus puts together.", "मैं गिन सकता हूँ! नंबर को निशान नहीं चाहिए। प्लस जोड़ता है।"],
     },
     levels: [
@@ -239,10 +239,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "toys", deco: ["🪁", "🧩"], icon: "🧸", sky: "#e6d6ff", ground: "#ffd9c2", name: ["Toy Room", "खिलौना घर"],
+    id: "toys", icon: "🧸", sky: "#e6d6ff", ground: "#ffd9c2", name: ["Toy Room", "खिलौना घर"],
     idea: ["A box with a name", "नाम वाला डिब्बा"],
     teach: {
-      icon: "📦", code: 'toy = "🧸"\nprint(toy)',
+      icon: "📦", code: 'toy = "🧸"\nprint(toy)', word: "toy =",
       say: ["A box keeps a thing. Give the box a name. Say the name to get the thing.", "डिब्बा चीज़ संभाल कर रखता है। डिब्बे को नाम दो। नाम बोलो, चीज़ मिल जाएगी।"],
     },
     levels: [
@@ -270,10 +270,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "hill", deco: ["🌲", "🌷"], icon: "🌦️", sky: "#c4d6ee", ground: "#bfe6b0", name: ["Rainy Hill", "बारिश वाली पहाड़ी"],
+    id: "hill", icon: "🌦️", sky: "#c4d6ee", ground: "#bfe6b0", name: ["Rainy Hill", "बारिश वाली पहाड़ी"],
     idea: ["If this, do that", "अगर ये, तो वो"],
     teach: {
-      icon: "🤔", code: 'if weather == "rain":\n    print("☂️")',
+      icon: "🤔", code: 'if weather == "rain":\n    print("☂️")', word: "if", demo: { weather: "rain", before: 'weather = "rain"' },
       say: ["IF it rains, take the umbrella. I can choose! Two equal signs ask: is it the same?", "अगर बारिश हो, तो छाता लो। मैं चुन सकता हूँ! दो बराबर के निशान पूछते हैं: क्या ये वही है?"],
     },
     levels: [
@@ -301,10 +301,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "train", deco: ["🌵", "🛤️"], icon: "🚂", sky: "#ffe0b0", ground: "#d9c7a5", name: ["Animal Train", "जानवरों की रेल"],
+    id: "train", icon: "🚂", sky: "#ffe0b0", ground: "#d9c7a5", name: ["Animal Train", "जानवरों की रेल"],
     idea: ["A list holds many things", "लिस्ट में बहुत सी चीज़ें"],
     teach: {
-      icon: "🚃", code: 'train = ["🐶", "🐱"]',
+      icon: "🚃", code: 'train = ["🐶", "🐱"]', word: "[ ]",
       say: ["A train carries many friends, one after another. In Python it is called a list.", "रेल में बहुत दोस्त बैठते हैं, एक के पीछे एक। पाइथन में इसे लिस्ट कहते हैं।"],
     },
     levels: [
@@ -334,10 +334,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "magic", deco: ["🏰", "🔮"], icon: "🪄", sky: "#d9ccff", ground: "#b9e4d6", name: ["Magic School", "जादू का स्कूल"],
+    id: "magic", icon: "🪄", sky: "#d9ccff", ground: "#b9e4d6", name: ["Magic School", "जादू का स्कूल"],
     idea: ["Teach Pip a new word", "पिप को नया शब्द सिखाओ"],
     teach: {
-      icon: "✨", code: "def party():\n    jump()\n    clap()\n\nparty()",
+      icon: "✨", code: "def party():\n    jump()\n    clap()\n\nparty()", word: "def",
       say: ["Now YOU make a new word! def teaches me. Then say the word and I do it all.", "अब तुम नया शब्द बनाओ! def से मुझे सिखाओ। फिर वो शब्द बोलो, मैं सब करूँगा।"],
     },
     levels: [
@@ -366,10 +366,10 @@ const FIRST_WORLDS = [
     ],
   },
   {
-    id: "rocket", deco: ["🪐", "⭐"], icon: "🚀", sky: "#2c2a6b", ground: "#7f6bd0", name: ["Rocket Sky", "रॉकेट आकाश"],
+    id: "rocket", icon: "🚀", sky: "#2c2a6b", ground: "#7f6bd0", name: ["Rocket Sky", "रॉकेट आकाश"],
     idea: ["Type code like a real coder", "असली कोडर की तरह लिखो"],
     teach: {
-      icon: "⌨️", code: "jump()",
+      icon: "⌨️", code: "jump()", word: "jump()",
       say: ["Real coders type. You can too! Tap the glowing letter.", "असली कोडर टाइप करते हैं। तुम भी कर सकते हो! चमकता अक्षर दबाओ।"],
     },
     levels: [
