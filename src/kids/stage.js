@@ -1,7 +1,9 @@
-// What the child watches: Pip on a map of squares, or Pip on a little stage with a friend.
+// What the child watches: Pip on a map of squares, or Pip on a little stage with friends.
 // It plays the events that run.js got from the real Python program, one after another.
+import { callAnimal } from "../lib/animal_sounds.js";
 import { h } from "../lib/dom.js";
 import { sfx } from "../lib/sound.js";
+import { CRY, animalArt, animalIn, onlyPictures } from "./animals.js";
 import { parseMap } from "./run.js";
 import { say } from "./voice.js";
 
@@ -40,26 +42,69 @@ function frame(strokes, least) {
   return `${(lo.x + hi.x - size) / 2} ${(lo.y + hi.y - size) / 2} ${size} ${size}`;
 }
 const ACT_EMOJI = { jump: "✨", clap: "👏", spin: "🌀" };
+const HILLS = `<svg class="k-hills" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34C40 6 84 6 128 30s74 16 112-8 92-24 160 12v26z"/></svg>`;
+
+/** What is behind the players. It never catches a tap. */
+function sky(world, weather) {
+  const night = world.id === "rocket";
+  return h("div", { class: `k-sky${night ? " night" : ""}`, "aria-hidden": "true" },
+    night
+      ? [h("b", { class: "k-moon" }), ...Array.from({ length: 14 }, (_, i) => h("i", { class: "k-twinkle", style: `--i:${i};top:${(i * 37) % 52 + 3}%;left:${(i * 61) % 97 + 1}%` }))]
+      : [weather ? null : h("b", { class: "k-sun" }), h("i", { class: "k-cloud" }), h("i", { class: "k-cloud two" })],
+    h("div", { html: HILLS }));
+}
 const ROCK = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 31c-2-9 3-18 11-20 8-3 17 1 19 9 2 5 1 9-2 11z" fill="#9aa3b5" stroke="#26204d" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 17c3-3 7-4 10-3" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></svg>`;
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
 const pipImg = () => h("img", { src: "assets/pip.webp", alt: "Pip", draggable: "false" });
+const singers = new WeakMap(); // the timer that shuts each animal's mouth again
+
+/** An animal calls: the sound, and its mouth moving for as long. Returns the milliseconds it takes. */
+export function sing(el, kind) {
+  const ms = callAnimal(kind) || 700; // with sounds off the mouth still moves
+  if (el) {
+    clearTimeout(singers.get(el));
+    restart(el, "sing");
+    singers.set(el, setTimeout(() => el.classList.remove("sing"), ms));
+  }
+  return ms;
+}
+
+/** Somebody to tap: a drawn animal if we have one, or else the emoji. Both call when tapped. */
+export function creature(kind, emoji, cls = "") {
+  const art = animalArt(kind);
+  const el = h("button", { class: `k-creature ${cls}`, type: "button", "data-animal": kind, "aria-label": CRY[kind] || kind },
+    art ? h("span", { class: "k-portrait", html: art }) : h("span", { class: "k-friend-face", text: emoji }));
+  el.addEventListener("click", () => sing(el, kind));
+  return el;
+}
 
 export function makeStage(level, world) {
   const grid = level.map ? parseMap(level.map) : null;
   const drawing = level.stage === "draw" || level.stage === "studio";
   const el = h("div", { class: `k-stage ${world.id} ${drawing ? "k-ondraw" : grid ? "k-onmap" : "k-onshow"}`, style: `--sky:${world.sky};--ground:${world.ground}`, dir: "ltr" },
     (world.deco || []).map((d) => h("span", { class: "k-deco", "aria-hidden": "true", text: d })));
+  if (!drawing && world.id !== "beach") el.prepend(sky(world, level.weather)); // the beach is a painting
   const bubble = h("div", { class: "k-speech", hidden: true, "aria-live": "polite" });
   const boxes = h("div", { class: "k-boxes-row" });
   const pip = h("div", { class: "k-actor" }, h("div", { class: "k-actor-body" }, pipImg()), h("span", { class: "k-burst" }));
   const items = new Map();
   let friend = null, board = null;
+  const band = []; // the animals standing on this stage
+  let song = 0;    // counts up whenever the child does something, so a song being sung stops
 
+  /** The friend of the level: an animal you can tap, or anything else as a picture. */
+  const face = (who, emoji) => {
+    const kind = animalIn(who);
+    if (!kind) return h("span", { class: "k-friend-face", text: emoji });
+    const el = creature(kind, emoji);
+    band.push(el);
+    return el;
+  };
   const friendEl = () => h("div", { class: "k-friend" },
     level.want ? h("span", { class: "k-want", text: level.want }) : null,
-    h("span", { class: "k-friend-face", text: level.friend }));
+    face(level.friend, level.friend));
 
   // a drawing floor: the faint picture to copy, the child's lines, and a pen that shows which way it faces
   let canvas, guides, ink, pen;
@@ -85,7 +130,7 @@ export function makeStage(level, world) {
           tile.append(item);
         }
         if (grid.friend && grid.friend.x === x && grid.friend.y === y) {
-          friend = h("span", { class: "k-goal", text: level.friend || "🚩" });
+          friend = h("span", { class: "k-goal" }, face(level.friend, level.friend || "🚩"));
           tile.append(friend);
         }
         board.append(tile);
@@ -95,10 +140,15 @@ export function makeStage(level, world) {
     el.append(board, bubble, boxes);
   } else {
     friend = level.friend ? friendEl() : null;
+    const troupe = (level.friends || []).map((kind) => {
+      const el = creature(kind, "");
+      band.push(el);
+      return el;
+    });
     el.append(
       level.items ? h("div", { class: "k-items", text: level.items }) : h("div"),
       h("div", { class: "k-sayrow" }, bubble),
-      h("div", { class: "k-cast" }, pip, friend),
+      h("div", { class: `k-cast${troupe.length ? ` troupe n${troupe.length}` : ""}` }, pip, friend, troupe),
       boxes);
   }
   if (level.weather) {
@@ -113,6 +163,7 @@ export function makeStage(level, world) {
   const boxEls = new Map();
 
   function reset() {
+    song += 1;
     if (drawing) { ink.replaceChildren(); spot = { x: 0, y: 0, a: 90 }; point(0, 0, 90); }
     if (grid) place(grid.start.x, grid.start.y);
     pip.className = "k-actor";
@@ -189,17 +240,35 @@ export function makeStage(level, world) {
       await wait(650);
     } else if (event.k === "say") {
       bubble.hidden = false;
-      const word = h("span", { class: "k-word", text: event.text });
+      const beast = animalIn(event.text);
+      const art = beast && !onlyPictures(event.text) ? animalArt(beast) : "";
+      const word = h("span", { class: "k-word" }, art ? h("span", { class: "k-mini", html: art }) : null, event.text);
       bubble.append(word);
       while (bubble.childElementCount > 6) bubble.firstChild.remove();
       restart(pip, "talk");
       friend?.classList.add("happy");
-      await say(event.text, { pip: true });
+      if (beast) await wait(call(beast) * .8); // the animal first, then Pip says the word
+      if (!onlyPictures(event.text)) await say(event.text, { pip: true });
       await wait(120);
     } else if (event.k === "box") {
       setBox(event.name, event.value);
       sfx.click();
       await wait(550);
+    }
+  }
+
+  /** Whoever on stage is that animal calls out (if none is here, we still hear it). */
+  function call(kind) {
+    const here = band.find((el) => el.dataset.animal === kind);
+    return sing(here || null, kind);
+  }
+
+  /** A song: one animal after another, until the child does something or leaves. */
+  async function chorus(kinds) {
+    const mine = ++song;
+    for (const kind of kinds) {
+      if (mine !== song || !el.isConnected) return;
+      await wait(Math.max(650, call(kind) * .9));
     }
   }
 
@@ -214,8 +283,13 @@ export function makeStage(level, world) {
 
   reset();
   return {
-    el, reset, apply, guide, fit,
-    cheer: () => { restart(pip, "cheer"); friend?.classList.add("happy"); },
+    el, reset, apply, guide, fit, call, chorus,
+    cheer: () => {
+      restart(pip, "cheer");
+      friend?.classList.add("happy");
+      const first = band[0];
+      if (first) setTimeout(() => { if (el.isConnected) sing(first, first.dataset.animal); }, 700);
+    },
     async launch() { friend?.classList.add("launch"); sfx.run(); await wait(1300); },
   };
 }

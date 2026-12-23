@@ -2,14 +2,15 @@
 
 **Play with Pip the parrot and learn Python.** The front page is a game for a child of about five who
 has never heard of coding: one big Play button, Pip speaks every instruction aloud, a pointing hand
-shows where to tap, and there are **150 tiny levels** that start with a single arrow and end with the
-child making small games in real Python. After that come a Puzzle Gym that never runs out and a Code
+shows where to tap, and there are **160 tiny levels** that start with a single arrow and end with the
+child making small games in real Python. Along the way animals talk when the code says `print("moo")`.
+Beside the levels are a Puzzle Gym that never runs out, an Animal Band for making songs and a Code
 Studio for drawing. English, हिन्दी, বাংলা, मराठी, தமிழ், తెలుగు and Español.
 
 It is a **static web app**: plain HTML, CSS and JavaScript modules. No server, no database and no
 account. It sends nothing anywhere; the only thing it ever asks for is its own files.
 
-## The 150 levels
+## The 160 levels
 
 Every level is real Python, run by the interpreter in `src/engine`. One new idea per world of ten,
 shown once on a picture card before it is used:
@@ -18,28 +19,34 @@ shown once on a picture card before it is used:
 | --- | --- | --- |
 | 1–10 | 🏖️ Pip's Beach | tap a word and Pip does it: `right()`, `up()`, `jump()` |
 | 11–20 | 🌴 Jungle Plans | put steps in order, press GO, fix a bug |
-| 21–30 | 🎤 Talking Town | `print("hi")` and why words need quotes |
-| 31–40 | 🎡 Fun Fair | `for i in range(3):` |
-| 41–50 | 🍎 Apple Farm | numbers, `+` and `-`, counting |
-| 51–60 | 🧸 Toy Room | variables, as boxes with names |
-| 61–70 | 🌦️ Rainy Hill | `if` and `else` |
-| 71–80 | 🚂 Animal Train | lists, counting from zero, `len`, `append` |
-| 81–90 | 🪄 Magic School | `def`: the child's own words |
-| 91–100 | 🚀 Rocket Sky | typing the code letter by letter, then a certificate |
-| 101–110 | 🪔 Rangoli Art | drawing with `forward` and `turn_right`, loops inside loops |
-| 111–120 | 🐞 Bug Hospital | debugging: find the wrong line and pick the right one |
-| 121–130 | 🏏 Cricket Ground | `while`, comparing, `and` and `or` |
-| 131–140 | 🌍 World Tour | dictionaries |
-| 141–150 | 🎮 Game Maker | parameters, `return`, `elif`, `random`, `input`, and a second certificate |
+| 21–30 | 🐮 Animal Friends | the first `print`: `print("moo")` makes the cow moo; copy an animal song |
+| 31–40 | 🎤 Talking Town | `print("hi")`: any words, and why words need quotes |
+| 41–50 | 🎡 Fun Fair | `for i in range(3):` |
+| 51–60 | 🍎 Apple Farm | numbers, `+` and `-`, counting |
+| 61–70 | 🧸 Toy Room | variables, as boxes with names |
+| 71–80 | 🌦️ Rainy Hill | `if` and `else` |
+| 81–90 | 🚂 Animal Train | lists, counting from zero, `len`, `append` |
+| 91–100 | 🪄 Magic School | `def`: the child's own words |
+| 101–110 | 🚀 Rocket Sky | typing the code letter by letter, then a certificate |
+| 111–120 | 🎨 Rangoli Art | drawing with `forward` and `turn_right`, loops inside loops |
+| 121–130 | 🐞 Bug Hospital | debugging: find the wrong line and pick the right one |
+| 131–140 | 🏏 Cricket Ground | `while`, comparing, `and` and `or` |
+| 141–150 | 🌍 World Tour | dictionaries |
+| 151–160 | 🎮 Game Maker | parameters, `return`, `elif`, `random`, `input`, and a second certificate |
 
 For a young child:
 
 - **Nothing has to be read.** Instructions and what Pip prints are spoken with the device's own voice.
 - **Nothing is lost.** A wrong try gets a gentle "try again"; after two, the hand shows the next tap.
+- **Code in pictures.** Every line of code has a small picture button. Tapping it says in plain words
+  what that line does: `range(3)` is "Do it 3 times".
+- **Animals that talk.** The animals are drawn in the app, open their mouths when they call, and can
+  be tapped to hear them. The calls are made by the browser as they play; there are no sound files.
 - **Something to collect.** Up to three stars and one sticker for every level.
-- **No end.** The **Puzzle Gym** makes new puzzles (paths, loop counts, bugs, variables, times tables)
-  that grow as more are solved. The **Code Studio** draws whatever the child builds from buttons or
-  types. There is also a playground with no task at all.
+- **No end.** The **Puzzle Gym** makes new puzzles (paths, loop counts, bugs, variables, times
+  tables, animal songs) that grow as more are solved. In the **Animal Band** each tap on an animal adds
+  a `print` line, and repeats turn a few lines into a song. The **Code Studio** draws whatever the
+  child builds from buttons or types. There is also a playground with no task at all.
 - **For grown-ups** (behind a sum): progress, what the child is learning, voice and sound switches,
   open every level, erase progress, and the older game below.
 
@@ -67,11 +74,14 @@ show up on a normal reload.
 
 | Path | Role |
 | --- | --- |
-| `src/kids/levels.js`, `levels_more.js`, `make.js` | The fifteen worlds, the 150 levels, the stickers |
+| `src/kids/levels.js`, `levels_more.js`, `make.js` | The sixteen worlds, the 160 levels, the stickers |
 | `src/kids/run.js` | Turns the child's pieces into Python, runs it, decides if it won. No screen code |
 | `src/kids/play.js`, `stage.js` | The level screen, and what Pip does on it |
 | `src/kids/gym.js` | Puzzles made on the spot, built backwards from their answers |
 | `src/kids/studio.js`, `code.js` | The Code Studio screen, and the program the buttons build |
+| `src/kids/band.js` | The Animal Band screen |
+| `src/kids/animals.js`, `hints.js` | The drawn animals; what each line of code means in plain words |
+| `src/lib/animal_sounds.js` | The animal calls, built with Web Audio |
 | `src/kids/menu.js`, `progress.js` | Welcome, map, stickers, grown-ups; saved stars |
 | `src/kids/voice.js`, `text.js`, `lang/`, `src/styles/kids.css` | Pip's voice, the words in each language, the look |
 

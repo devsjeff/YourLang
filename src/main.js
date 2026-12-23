@@ -9,6 +9,7 @@ import { makeScreen, mapScreen, meScreen, peakScreen, starsScreen } from "./game
 import { topbar } from "./game/parts.js";
 import { openPlus } from "./game/sheets.js";
 import { Workshop } from "./game/workshop.js";
+import { openBand } from "./kids/band.js";
 import { grownups, kidMap, stickers, welcome } from "./kids/menu.js";
 import { makePuzzle } from "./kids/gym.js";
 import { openLevel, openPuzzle } from "./kids/play.js";
@@ -62,6 +63,7 @@ Object.assign(app, {
   level: openLevel,
   gym: () => openPuzzle(makePuzzle(solvedCount() + 1)),
   studio: openStudio,
+  band: openBand,
   home,
   beach: (i) => new BeachLevel(Math.max(0, Math.min(7, i))),
   workshop: () => new Workshop(),

@@ -5,11 +5,17 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import vm from "node:vm";
 
-const { LEVELS, PIECES, PLAYGROUND, STICKERS, WORLDS } = await import("../src/kids/levels.js");
+const { CODER_LEVEL, LEVELS, PIECES, PLAYGROUND, STICKERS, WORLDS } = await import("../src/kids/levels.js");
+const { CRY, DRAWN, animalArt, animalIn, onlyPictures } = await import("../src/kids/animals.js");
+const { CALLS, callAnimal, callLength } = await import("../src/lib/animal_sounds.js");
+const { explain } = await import("../src/kids/hints.js");
 const { codeLines, holeCount, inkOf, parseMap, play } = await import("../src/kids/run.js");
 const { makePuzzle, SAYS } = await import("../src/kids/gym.js");
 const studio = await import("../src/kids/code.js");
 const { KID_LANGS, PRAISE, WORDS, L, setKidLang, startLang } = await import("../src/kids/text.js");
+
+/** Level `n` (from 1) of a world, so that tests do not depend on the numbering. */
+const at = (world, n) => LEVELS[WORLDS.findIndex((w) => w.id === world) * 10 + n - 1];
 
 /** What the child types when a level asks with input(). */
 const typed = (level) => (level.asks ? [level.asks.sample] : []);
@@ -25,18 +31,24 @@ function choicesOf(level) {
   return level.holes.reduce((all, hole) => all.flatMap((a) => hole.map((x) => [...a, x.code])), [[]]);
 }
 
-test("there are fifteen worlds of ten levels, numbered 1 to 150", () => {
-  assert.equal(WORLDS.length, 15);
+test("there are sixteen worlds of ten levels, numbered 1 to 160", () => {
+  assert.equal(WORLDS.length, 16);
   for (const world of WORLDS) assert.equal(world.levels.length, 10, world.id);
-  assert.equal(new Set(WORLDS.map((w) => w.id)).size, 15);
-  assert.deepEqual(LEVELS.map((l) => l.id), Array.from({ length: 150 }, (_, i) => i + 1));
+  assert.equal(new Set(WORLDS.map((w) => w.id)).size, 16);
+  assert.deepEqual(LEVELS.map((l) => l.id), Array.from({ length: 160 }, (_, i) => i + 1));
+});
+
+test("the animal sounds come before print with words, and the first certificate after typing", () => {
+  const order = WORLDS.map((w) => w.id);
+  assert.deepEqual(order.slice(0, 4), ["beach", "jungle", "friends", "town"]);
+  assert.equal(CODER_LEVEL, at("rocket", 10).id);
 });
 
 /** Every [English, Hindi] pair the game can show or say. */
 function sentences() {
   return [
     ...Object.values(WORDS), ...PRAISE, ...Object.values(PIECES).map((p) => p.name),
-    ...WORLDS.flatMap((w) => [w.name, w.idea, w.teach?.say]),
+    ...WORLDS.flatMap((w) => [w.name, w.idea, w.teach?.say, ...(w.teach?.parts || []).map((part) => part[2])]),
     ...LEVELS.flatMap((l) => [l.say, l.note]),
     PLAYGROUND.say, ...Object.values(SAYS),
   ].filter(Boolean);
@@ -134,9 +146,9 @@ test("a wrong choice does not win", async () => {
 });
 
 test("free-choice levels accept any choice that makes sense, and only those", async () => {
-  const age = LEVELS[53];
+  const age = at("toys", 4);
   for (const x of age.holes[0]) assert.ok((await run(age, [x.code])).win, x.code);
-  const named = LEVELS[84];
+  const named = at("magic", 5);
   assert.ok((await run(named, ["roar", "roar"])).win);
   assert.equal((await run(named, ["roar", "sing"])).win, false);
 });
@@ -146,10 +158,10 @@ test("the bug levels really have a bug", async () => {
 });
 
 test("bumping, water and missing quotes are told apart", async () => {
-  assert.equal((await run(LEVELS[6], ["right"])).reason, "bump");
-  assert.equal((await run(LEVELS[8], ["down"])).reason, "water");
-  assert.equal((await run(LEVELS[27], ["cat"])).reason, "quotes");
-  assert.equal((await run(LEVELS[1], ["right"])).reason, "short");
+  assert.equal((await run(at("beach", 7), ["right"])).reason, "bump");
+  assert.equal((await run(at("beach", 9), ["down"])).reason, "water");
+  assert.equal((await run(at("town", 8), ["cat"])).reason, "quotes");
+  assert.equal((await run(at("beach", 2), ["right"])).reason, "short");
 });
 
 test("a picture is judged by what it looks like, not by the order it was drawn in", async () => {
@@ -165,14 +177,100 @@ test("a picture is judged by what it looks like, not by the order it was drawn i
 
 test("boxes and lists are reported as they change", async () => {
   const boxes = (r) => r.events.filter((e) => e.k === "box").map((e) => [e.name, e.value]);
-  assert.deepEqual(boxes(await run(LEVELS[54], LEVELS[54].solution)), [["ball", "🔴"], ["ball", "🔵"]]);
-  assert.deepEqual(boxes(await run(LEVELS[76], LEVELS[76].solution)), [["train", ["🐶"]], ["train", ["🐶", "🐰"]]]);
+  assert.deepEqual(boxes(await run(at("toys", 5), at("toys", 5).solution)), [["ball", "🔴"], ["ball", "🔵"]]);
+  assert.deepEqual(boxes(await run(at("train", 7), at("train", 7).solution)), [["train", ["🐶"]], ["train", ["🐶", "🐰"]]]);
 });
 
 test("the playground is never 'won', and every level has its own sticker", async () => {
   assert.equal((await run(PLAYGROUND, ["jump", "hello"])).win, false);
-  assert.equal(STICKERS.length, 150);
-  assert.equal(new Set(STICKERS).size, 150);
+  assert.equal(STICKERS.length, 160);
+  assert.equal(new Set(STICKERS).size, 160);
+});
+
+// ---------------------------------------------------------------- the animals
+test("every animal that talks has a word, a face that opens its mouth, and a call", () => {
+  for (const [kind, cry] of Object.entries(CRY)) {
+    assert.ok(DRAWN.includes(kind), kind);
+    assert.match(animalArt(kind), /<g class="shut">.+<g class="open">.+<\/g>/, kind);
+    assert.ok(callLength(kind) > 0.3 && callLength(kind) < 2, `${kind}: ${callLength(kind)}s`);
+    assert.equal(animalIn(cry), kind);
+    const piece = Object.values(PIECES).find((p) => p.animal === kind);
+    if (piece) assert.equal(piece.code, `print("${cry}")`);
+  }
+});
+
+test("every call is well made", () => {
+  for (const [kind, syllables] of Object.entries(CALLS)) {
+    for (const s of syllables) {
+      assert.ok(s.len > 0.05 && s.gain > 0, kind);
+      for (const points of [s.pitch, ...(s.mouth || []).map((m) => m[0]).filter(Array.isArray)]) {
+        assert.equal(points[0][0], 0, `${kind}: a slide starts at the start`);
+        assert.ok(points.every(([part, hz], i) => hz > 0 && part <= 1 && (!i || part > points[i - 1][0])), `${kind}: ${JSON.stringify(points)}`);
+      }
+    }
+  }
+});
+
+test("animals are found in what a program prints", () => {
+  assert.equal(animalIn("moo"), "cow");
+  assert.equal(animalIn("hi cat"), "cat");
+  assert.equal(animalIn("yay 🐶"), "dog");
+  assert.equal(animalIn("🐸"), "frog");
+  assert.equal(animalIn("hello"), null);
+  assert.equal(animalIn(3), null);
+  assert.ok(onlyPictures("🐶") && onlyPictures("☂️ 🎉"));
+  assert.ok(!onlyPictures("moo") && !onlyPictures("3"));
+  assert.equal(callAnimal("unicorn"), 0); // no call, and no sound system here either
+  assert.equal(callAnimal("cow"), 0);
+});
+
+test("every line of code in every level has a picture that says what it does", () => {
+  for (const level of [...LEVELS, ...Array.from({ length: 40 }, (_, i) => makePuzzle(i + 1, seeded(i + 1)))]) {
+    for (const line of [...codeLines(level, level.solution), ...(level.code || []), ...(level.choices || []).map((x) => x.code)]) {
+      const code = line.trim();
+      if (!code || /^(["}]|\?$)/.test(code)) continue; // dictionary rows are data; a lone hole is empty
+      const what = explain(code);
+      assert.ok(what, `level ${level.id}: ${code}`);
+      assert.ok(what.key ? WORDS[what.key] : PIECES[what.piece], `level ${level.id}: ${code}`);
+      assert.ok(what.mark, code);
+    }
+  }
+});
+
+test("hints say the right thing", () => {
+  assert.deepEqual(explain('print("moo")'), { mark: "📣", key: "hSay", n: "moo", animal: "cow" });
+  assert.equal(explain("    right()").piece, "right");
+  assert.equal(explain("for i in range(3):").n, "3");
+  assert.equal(explain("toy = input(\"?\")").key, "hAsk");
+  assert.equal(explain("if guess == secret:").key, "hIf");
+  assert.equal(explain('    "cow": "moo",'), null);
+});
+
+test("a wrong animal does not spoil a tapping level", async () => {
+  const dog = at("friends", 2);
+  assert.ok((await run(dog, ["moo", "woof"])).win);
+  assert.equal((await run(dog, ["woof", "moo"])).win, false);
+  const two = at("friends", 3);
+  assert.ok((await run(two, ["moo", "meow", "quack"])).win);
+  assert.equal((await run(two, ["quack", "meow"])).win, false);
+});
+
+test("a song level asks for exactly the calls it plays", async () => {
+  const songs = LEVELS.filter((l) => l.song);
+  assert.ok(songs.length);
+  for (const level of songs) {
+    assert.deepEqual(level.solution.map((id) => CRY[PIECES[id].animal]), level.goal.said, `level ${level.id}`);
+    assert.equal((await run(level, level.solution.slice(1))).win, false, `level ${level.id}`);
+  }
+});
+
+test("stars saved before the animals arrived stay on the levels they were earned on", async () => {
+  const { migrate } = await import("../src/kids/progress.js");
+  const kid = { stars: { 1: 3, 20: 2, 21: 3, 150: 1 } };
+  assert.equal(migrate(kid), true);
+  assert.deepEqual(kid.stars, { 1: 3, 20: 2, 31: 3, 160: 1 });
+  assert.equal(migrate(kid), false);
+  assert.deepEqual(kid.stars, { 1: 3, 20: 2, 31: 3, 160: 1 });
 });
 
 // ---------------------------------------------------------------- the Puzzle Gym
@@ -185,6 +283,18 @@ function seeded(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+test("the gym takes six kinds of puzzle in turn, and songs have two animals or more", () => {
+  for (let i = 1; i <= 120; i++) {
+    const puzzle = makePuzzle(i, seeded(i));
+    assert.equal(!!puzzle.song, i % 6 === 0, `puzzle ${i}`);
+    if (puzzle.song) {
+      assert.ok(new Set(puzzle.solution).size > 1 && puzzle.solution.length >= 3 && puzzle.solution.length <= 6, `puzzle ${i}`);
+      assert.deepEqual(puzzle.goal.said, puzzle.solution);
+      for (const id of puzzle.solution) assert.ok(puzzle.pieces.includes(id) && puzzle.friends.includes(PIECES[id].animal));
+    }
+  }
+});
 
 test("every gym puzzle can be solved, and only by solving it", async () => {
   for (let i = 1; i <= 300; i++) {
@@ -224,6 +334,30 @@ test("every idea in the Code Studio draws something", async () => {
     assert.equal(result.status, "ok", `${idea.id}: ${result.error?.message}`);
     assert.ok(strokes.length > 3, idea.id);
   }
+});
+
+// ---------------------------------------------------------------- the Animal Band
+test("every song in the band sings animal calls, and names the line that sang", async () => {
+  const { runProgram } = await import("../src/engine/pyrun.js");
+  for (const song of studio.SONGS) {
+    const { calls, result } = await studio.singThrough(song.code, runProgram);
+    assert.equal(result.status, "ok", song.id);
+    assert.ok(calls.length >= 5 && calls.length < 20, `${song.id}: ${calls.length}`);
+    const lines = song.code.split("\n");
+    for (const { word, line } of calls) {
+      assert.ok(animalIn(word), `${song.id}: ${word}`);
+      assert.equal(lines[line - 1].trim(), `print("${word}")`, song.id);
+    }
+    assert.ok(WORDS[song.id], song.id);
+  }
+  for (const kind of studio.BAND) assert.ok(CRY[kind] && DRAWN.includes(kind), kind);
+});
+
+test("a song that loops for ever is stopped", async () => {
+  const { runProgram } = await import("../src/engine/pyrun.js");
+  const { calls, result } = await studio.singThrough('while True:\n    print("moo")', runProgram);
+  assert.notEqual(result.status, "ok");
+  assert.equal(calls.length, 64);
 });
 
 // ---------------------------------------------------------------- playing with no internet

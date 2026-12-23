@@ -1,5 +1,5 @@
-// The Code Studio's program, with no screen in it (so the tests can use it): adding a line, repeating,
-// taking a step back, and the ideas a child can load and change.
+// The program built in the Code Studio and the Animal Band, with no screen in it (so the tests can use
+// it): adding a line, repeating, taking a step back, and the ideas a child can load and change.
 
 export const BLOCKS = [
   { code: "forward(100)", icon: "⬆️" },
@@ -10,6 +10,7 @@ export const BLOCKS = [
   { code: "circle(30)", icon: "⭕" },
   { code: "dot(30)", icon: "⚫" },
   { code: 'print("hi")', icon: "💬" },
+  { code: 'print("moo")', icon: "🐮" },
 ];
 export const REPEATS = [3, 4, 6, 8];
 export const COLOURS = ["white", "red", "orange", "yellow", "green", "blue", "pink", "purple"];
@@ -20,6 +21,14 @@ export const IDEAS = [
   { id: "flower", icon: "🌸", code: 'pen_color("pink")\nfor i in range(6):\n    circle(30)\n    forward(40)\n    turn_right(60)' },
   { id: "rangoli", icon: "🪔", code: 'for i in range(8):\n    pen_color("orange")\n    for j in range(4):\n        forward(80)\n        turn_right(90)\n    pen_color("green")\n    forward(100)\n    dot(30)\n    backward(100)\n    turn_right(45)' },
   { id: "spiral", icon: "🌀", code: 'pen_color("blue")\nsize = 10\nwhile size < 160:\n    forward(size)\n    turn_right(90)\n    size = size + 10' },
+];
+
+/** The animals standing in the band: each one prints its own word. */
+export const BAND = ["cow", "dog", "cat", "duck", "sheep", "frog", "pig", "lion"];
+export const SONGS = [
+  { id: "songFarm", icon: "🚜", code: 'for i in range(2):\n    print("moo")\n    print("quack")\nprint("baa")' },
+  { id: "songNight", icon: "🌙", code: 'print("meow")\nfor i in range(3):\n    print("ribbit")\nprint("woof")' },
+  { id: "songWild", icon: "🌴", code: 'for i in range(2):\n    print("roar")\n    for j in range(2):\n        print("oink")' },
 ];
 
 const indentOf = (line) => line.length - line.trimStart().length;
@@ -75,3 +84,15 @@ export const emptyBlock = (lines) => lines.some((line, i) => {
 });
 
 export const sourceOf = (p) => p.lines.join("\n");
+
+/** Run a song and list what it sings, in order, with the line that sang it (at most 64 calls). */
+export async function singThrough(source, run) {
+  const calls = [];
+  let line = 0;
+  const result = await run(source, {
+    maxSteps: 3000,
+    onStep: (next) => { line = next || line; },
+    onOutput: (text) => { const word = text.trim(); if (word && calls.length < 64) calls.push({ word, line }); },
+  });
+  return { calls, result };
+}

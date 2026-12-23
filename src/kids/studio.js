@@ -5,7 +5,7 @@ import { h, icon } from "../lib/dom.js";
 import { sfx } from "../lib/sound.js";
 import { me, save } from "../lib/store.js";
 import { BLOCKS, COLOURS, IDEAS, REPEATS, addLine, addRepeat, emptyBlock, endRepeat, load, newProgram, sourceOf, undo } from "./code.js";
-import { paint } from "./play.js";
+import { hint, paint } from "./play.js";
 import { play } from "./run.js";
 import { inkColour, makeStage } from "./stage.js";
 import { w } from "./text.js";
@@ -32,7 +32,7 @@ export function openStudio() {
   const keep = () => { me.kid.studio = source().slice(0, 4000); save(); };
 
   function draw() {
-    list.replaceChildren(...program.lines.map((line, i) => h("li", { class: i + 1 === bad ? "bad" : "" }, h("span", { class: "k-src" }, paint(line || " ")))));
+    list.replaceChildren(...program.lines.map((line, i) => h("li", { class: i + 1 === bad ? "bad" : "" }, h("span", { class: "k-src" }, paint(line || " ")), hint(line))));
     if (!program.lines.length) list.append(h("li", { class: "k-empty", text: w("studioEmpty") }));
     else if (program.depth) list.append(h("li", { class: "k-next" }, h("span", { class: "k-src" }, "    ".repeat(program.depth), h("span", { class: "k-caret" }))));
     code.replaceChildren(typing ? editor : list);

@@ -26,6 +26,12 @@ function audio() {
 }
 
 /** One note: frequency, delay, length, wave, loudness, and an optional slide. */
+/** The shared audio context and its volume knob, for other sound makers; null when sounds are off. */
+export function graph() {
+  const context = audio();
+  return context ? { ctx: context, out: master } : null;
+}
+
 function note(freq, { at = 0, len = 0.12, wave = "triangle", gain = 0.5, to = null } = {}) {
   const ac = audio();
   if (!ac) return;

@@ -171,11 +171,12 @@ function goalMet(level, said, acts, typed) {
   const goal = level.goal || {};
   const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
   if (goal.saidAny && said.length !== 1) return false;
-  if (goal.said && !same(said, goal.said)) return false;
+  // Tapping is live, so with taps what matters is what was said (or done, below) last, in order.
+  const lately = (list, want) => (level.mode === "tap" ? list.slice(-want.length) : list);
+  if (goal.said && !same(lately(said, goal.said), goal.said)) return false;
   // input() games: what should be said depends on what the child typed
   if (goal.echo && !(typed.length && same(said, [goal.echo + typed[0]]))) return false;
   if (goal.guess && !(typed.length && same(said, [Number(typed[0]) === goal.guess ? "🎉" : "again"]))) return false;
-  // Tapping is live: what matters is what was tapped last, in order.
-  if (goal.did && !same(level.mode === "tap" ? acts.slice(-goal.did.length) : acts, goal.did)) return false;
+  if (goal.did && !same(lately(acts, goal.did), goal.did)) return false;
   return true;
 }

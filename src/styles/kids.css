@@ -127,6 +127,8 @@
 .k-code ol { list-style: none; margin: 0; padding: 0; counter-reset: line; }
 .k-code li { counter-increment: line; display: flex; align-items: center; white-space: pre; border-radius: 8px; min-height: 1.55em; padding-inline: 2px; }
 .k-src { white-space: pre; }
+.kid .k-hint { margin-inline-start: auto; flex: none; display: inline-flex; align-items: center; gap: 2px; padding: 0 5px; margin-block: 1px; border-radius: 9px; background: #ffffff17; color: #cfc8ff; font-size: .82em; line-height: 1.55; }
+.k-hint .k-mini { margin: 0; }
 .k-code li::before { content: counter(line); width: 1.6em; flex: none; color: #716aa8; font-size: .78em; }
 .k-code li.now { background: #ffd84d40; box-shadow: inset 4px 0 0 var(--k-gold); }
 .k-code li.k-empty { color: #8a83bd; font: 700 .95rem var(--body); }
@@ -184,7 +186,7 @@
 /* ---------------------------------------------------------------- drawing with code */
 .k-ondraw { display: grid; place-items: center; }
 .k-stage.k-ondraw { background: radial-gradient(circle at 50% 45%, #5a2b52, #35183a); }
-.k-ondraw svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.k-ondraw > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .k-guide { opacity: .3; }
 .k-guide line { stroke-dasharray: .001 .045; }
 .k-ink line { stroke-dasharray: 1; animation: k-draw .2s linear both; }
@@ -358,7 +360,10 @@
 .k-hello { display: grid; gap: 2px; background: #fff; border-radius: 24px; padding: 12px 22px; max-width: min(100%, 440px); box-shadow: 0 6px 0 #00000018; }
 .k-hello b { font: 800 clamp(1.7rem, 7vw, 2.4rem)/1.1 var(--display); }
 .k-hello span { font-size: clamp(1rem, 4vw, 1.2rem); }
-.kid .k-pip { background: none; padding: 0; width: min(62vw, 30dvh, 260px); height: min(62vw, 30dvh, 260px); animation: k-bob 2.4s ease-in-out infinite; }
+.kid .k-pip { background: none; padding: 0; flex: none; width: min(52vw, 30dvh, 260px); height: min(52vw, 30dvh, 260px); animation: k-bob 2.4s ease-in-out infinite; }
+.k-party { display: flex; align-items: center; justify-content: center; gap: 2vw; flex: none; }
+.k-pals { display: grid; gap: 1dvh; justify-items: center; }
+.kid .k-pals .k-pal { font-size: min(16vw, 9.5dvh, 5.4rem); }
 .k-pip img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 4px #00000040); }
 .kid .k-pip.jump { animation: k-jump .6s ease-out; }
 .kid .k-start { width: clamp(96px, 16dvh, 140px); height: clamp(96px, 16dvh, 140px); border-radius: 50%; background: var(--k-green); color: #fff; display: grid; place-items: center; box-shadow: 0 8px 0 #12754a, 0 0 0 8px #ffffffc0; animation: k-pulse 1.4s ease-in-out infinite; flex: none; }
@@ -368,6 +373,31 @@
 .kid .k-chip { background: #fff; border-radius: 100px; padding: 10px 18px; font-size: 1.05rem; box-shadow: 0 4px 0 #0000001f; }
 .kid .k-chip.danger { background: #ffded8; color: #a32414; }
 .kid .k-grown { align-self: center; margin-bottom: calc(8px + env(safe-area-inset-bottom)); background: #ffffffd9; border-radius: 100px; padding: 7px 16px; font-size: .9rem; color: var(--k-soft); flex: none; }
+
+/* short phones: longer languages need the words smaller and Pip a little shorter */
+@media (max-height: 700px) and (orientation: portrait) {
+  .k-welcome main { gap: 1dvh; }
+  .k-welcome .k-hello { padding: 7px 14px; }
+  :root:not([lang="en"]) .k-welcome .k-hello b { font-size: 1.45rem; }
+  :root:not([lang="en"]) .k-welcome .k-hello span { font-size: .92rem; }
+  .kid .k-welcome .k-pip, .kid.k-welcome .k-pip { width: min(48vw, 26dvh); height: min(48vw, 26dvh); }
+}
+
+/* a phone held sideways: Pip and the Play button side by side */
+@media (max-height: 500px) and (orientation: landscape) {
+  .k-welcome .k-bar { padding-block: 4px; }
+  .k-welcome main { flex-flow: row wrap; align-content: center; gap: 4px 16px; padding-block: 0; }
+  .k-welcome .k-hello { flex-basis: 100%; max-width: min(100%, 640px); margin-inline: auto !important; padding: 4px 16px; }
+  .k-welcome .k-hello b { font-size: 1.35rem; }
+  .k-welcome .k-hello span { font-size: .95rem; }
+  .kid .k-pip { width: min(30dvh, 200px); height: min(30dvh, 200px); }
+  .kid .k-start { width: 84px; height: 84px; }
+  .kid .k-start .icon { width: 40px; height: 40px; }
+  .k-welcome .k-start-label { margin-top: 0 !important; }
+  .k-welcome main .k-row { flex-basis: 100%; }
+  .kid .k-welcome .k-chip, .kid.k-welcome .k-chip { padding: 5px 16px; font-size: .95rem; }
+  .kid .k-grown { margin-bottom: 4px; padding: 3px 14px; font-size: .8rem; }
+}
 
 /* ---------------------------------------------------------------- map, stickers, grown-ups */
 .k-mapscreen { background: linear-gradient(180deg, #cdeeff, #f6f3ff 40%); }
@@ -390,6 +420,7 @@
 .kid .k-playground { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 22px; background: #ffe7f2; box-shadow: 0 5px 0 #f3b9d5; font-size: 1.25rem; text-align: start; }
 .kid .k-playground.gym { background: #e4f7ea; box-shadow: 0 5px 0 #b4ddc0; }
 .kid .k-playground.studio { background: #ece6ff; box-shadow: 0 5px 0 #c9bdf2; }
+.kid .k-playground.band { background: #fff2d6; box-shadow: 0 5px 0 #efd49a; }
 .k-playground span:last-child { margin-inline-start: auto; font: 700 .9rem var(--body); color: var(--k-soft); }
 .k-album { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
 .kid .k-slot { aspect-ratio: 1; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 var(--k-line); font-size: 2.1rem; padding: 0; }
@@ -407,6 +438,84 @@
 .k-switch[aria-checked="true"] i::after { transform: translateX(22px); }
 .kid .k-link { background: none; text-align: start; padding: 6px 0; font-size: 1.05rem; color: var(--k-purple); }
 
+/* ---------------------------------------------------------------- the animals */
+.k-animal { display: block; width: 100%; height: 100%; overflow: visible; }
+.k-animal .open { display: none; }
+.sing .k-animal .shut { display: none; }
+.sing .k-animal .open { display: inline; transform-box: fill-box; transform-origin: 50% 25%; animation: k-chomp .18s ease-in-out infinite alternate; }
+.kid .k-creature { display: grid; place-items: center; background: none; padding: 0; font-size: inherit; line-height: 1; flex: none; }
+.k-creature.sing { animation: k-boing .42s ease-in-out infinite; }
+.k-portrait { display: block; width: 1.1em; height: 1.1em; filter: drop-shadow(0 4px 2px #00000030); }
+.k-goal .k-portrait { width: 1.2em; height: 1.2em; }
+.kid .k-cast.troupe { gap: 2cqw; }
+.k-cast.troupe .k-actor { width: min(32cqw, 42cqh, 210px); height: min(32cqw, 42cqh, 210px); }
+.k-cast.troupe > .k-creature { font-size: min(24cqw, 30cqh, 8rem); }
+.k-cast.n3 .k-actor { width: min(28cqw, 40cqh, 200px); height: min(28cqw, 40cqh, 200px); }
+.k-cast.n3 > .k-creature { font-size: min(19cqw, 28cqh, 7rem); }
+.k-face.beast { width: 46px; height: 40px; }
+.k-face.beast svg { width: 100%; height: 100%; }
+.k-mini { display: inline-block; width: 1.2em; height: 1.2em; margin-inline-end: .15em; vertical-align: -.25em; }
+.kid .k-hear { align-self: center; flex: none; background: #fff; border-radius: 100px; padding: 5px 16px; font-size: 1rem; box-shadow: 0 4px 0 #0000001f; z-index: 2; }
+.kid .k-demo { width: 6.5rem; height: 6.5rem; flex: none; }
+.k-parts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.kid .k-part { display: grid; justify-items: center; gap: 2px; min-width: 112px; padding: 6px 10px 8px; border-radius: 16px; background: #f1edff; box-shadow: 0 4px 0 #d8cff5; }
+.k-mark { font-size: 1.5rem; line-height: 1.1; }
+.k-part code { background: #1f1a4a; color: #f4f0ff; border-radius: 8px; padding: 0 9px; font: 800 1.05rem/1.6 var(--mono); }
+.k-part small { font: 700 .85rem/1.2 var(--body); color: var(--k-soft); }
+.k-sticker { cursor: pointer; }
+@media (max-height: 700px) {
+  .kid .k-demo { width: 4rem; height: 4rem; }
+  .k-card .k-parts { gap: 6px; }
+  .kid .k-part { min-width: 96px; padding: 3px 8px 5px; }
+  .k-mark { font-size: 1.1rem; }
+  .k-part code { font-size: .9rem; }
+  .k-part small { font-size: .75rem; }
+  .k-face.beast { width: 38px; height: 32px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .kid .k-demo, .k-card .k-parts small { display: none; }
+  .k-face.beast { width: 28px; height: 24px; }
+  .kid .k-hear { font-size: .85rem; padding: 2px 10px; }
+}
+
+/* ---------------------------------------------------------------- scenery */
+.k-stage { isolation: isolate; }
+.k-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.k-hills { position: absolute; left: 0; bottom: 41.6%; width: 100%; height: 15cqh; fill: var(--ground); filter: brightness(.92) saturate(1.1); }
+.k-sun { position: absolute; top: 7%; right: 7%; width: min(13cqmin, 58px); aspect-ratio: 1; border-radius: 50%; background: #ffd84d; box-shadow: 0 0 0 7px #ffd84d52, 0 0 0 15px #ffd84d24; animation: k-bob 4s ease-in-out infinite; }
+.k-cloud { position: absolute; top: 11%; left: 0; width: max(16cqw, 56px); aspect-ratio: 3.4; border-radius: 100px; background: #fff; opacity: .88; animation: k-drift 48s linear -9s infinite; }
+.k-cloud::before, .k-cloud::after { content: ""; position: absolute; aspect-ratio: 1; border-radius: 50%; background: inherit; }
+.k-cloud::before { left: 16%; bottom: 36%; width: 46%; }
+.k-cloud::after { right: 15%; bottom: 40%; width: 33%; }
+.k-cloud.two { top: 27%; width: max(11cqw, 40px); opacity: .7; animation-duration: 66s; animation-delay: -41s; }
+.k-moon { position: absolute; top: 8%; right: 9%; width: min(13cqmin, 54px); aspect-ratio: 1; border-radius: 50%; box-shadow: inset -13px 5px 0 #fff3b0; rotate: -18deg; }
+.k-twinkle { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #fff; animation: k-blink 2.4s ease-in-out calc(var(--i) * -.31s) infinite; }
+.k-balloons { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.k-balloons i { position: absolute; bottom: -14%; left: calc(var(--i) * 11% + 2%); font-style: normal; font-size: 2.8rem; filter: hue-rotate(calc(var(--i) * 47deg)); animation: k-rise 4.6s ease-in calc(var(--i) * .24s) both; }
+.k-over .k-card { position: relative; z-index: 1; }
+
+/* ---------------------------------------------------------------- the animal band */
+.k-bandstage { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); align-items: center; justify-items: center; padding: 4px; background: radial-gradient(circle at 50% 0, #fff6 0 30%, transparent 62%), linear-gradient(180deg, var(--sky) 0 58%, var(--ground) 58%); }
+.kid .k-bandstage .k-player { font-size: min(19cqw, 29cqh, 6.5rem); align-content: center; gap: 0; max-width: 100%; }
+.k-player small { font: 800 clamp(.8rem, 4.5cqw, 1.1rem)/1.1 var(--mono); background: #ffffffe6; border-radius: 100px; padding: 0 8px 1px; }
+.k-bandscreen .k-stage { min-height: 170px; }
+.k-bandscreen .k-code { max-height: 17dvh; }
+.kid .k-loops .k-block { min-height: 40px; }
+.k-loops .k-block b { font-size: 1.05rem; }
+@media (max-height: 700px) and (orientation: portrait) {
+  .k-bandscreen .k-stage { min-height: 132px; }
+  .kid .k-loops .k-block { min-height: 30px; }
+  .k-loops .k-block code { display: none; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .k-bandscreen .k-stage { min-height: 0; }
+  .kid .k-loops .k-block { min-height: 27px; }
+  .k-loops .k-block code { display: none; }
+}
+@media (min-width: 760px) and (min-height: 501px) {
+  .k-bandscreen .k-code { max-height: 40dvh; }
+}
+
 /* ---------------------------------------------------------------- movement */
 @keyframes k-bob { 50% { translate: 0 -5%; } }
 @keyframes k-hop { 45% { transform: translateY(-24%) rotate(5deg); } }
@@ -420,6 +529,10 @@
 @keyframes k-bump-up { 30% { transform: translateY(-35%); } 60% { transform: translateY(8%) rotate(12deg); } }
 @keyframes k-bump-down { 30% { transform: translateY(35%); } 60% { transform: translateY(-8%) rotate(-12deg); } }
 @keyframes k-pulse { 50% { transform: scale(1.07); } }
+@keyframes k-drift { from { transform: translateX(-35cqw); } to { transform: translateX(125cqw); } }
+@keyframes k-rise { to { transform: translateY(-135dvh) rotate(9deg); } }
+@keyframes k-chomp { from { transform: scaleY(.3); } to { transform: scaleY(1); } }
+@keyframes k-boing { 50% { transform: translateY(-8%) scale(1.06, .95); } }
 @keyframes k-pop { from { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } }
 @keyframes k-shake { 25% { translate: -7px 0; } 75% { translate: 7px 0; } }
 @keyframes k-wiggle { 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }

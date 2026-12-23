@@ -2,6 +2,18 @@
 import { addLevelToday, me, save } from "../lib/store.js";
 import { LEVELS } from "./levels.js";
 
+/**
+ * The Animal Friends (levels 21-30) were put in before Talking Town, so stars saved before then
+ * move up by ten: what was level 21 is now level 31. Returns true if it changed anything.
+ */
+export function migrate(kid) {
+  if (kid.v >= 2) return false;
+  kid.stars = Object.fromEntries(Object.entries(kid.stars || {}).map(([id, n]) => [Number(id) > 20 ? Number(id) + 10 : Number(id), n]));
+  kid.v = 2;
+  return true;
+}
+if (migrate(me.kid)) save();
+
 export const starsOf = (id) => me.kid.stars[id] || 0;
 export const doneCount = () => Object.keys(me.kid.stars).length;
 export const starCount = () => Object.values(me.kid.stars).reduce((a, b) => a + b, 0);

@@ -1,6 +1,7 @@
-// The Puzzle Gym: coding puzzles made on the spot, so practice never runs out. Five kinds take
-// turns (build a path, pick a loop count, fix a path, change a box, say a times table) and they
-// grow as the child solves more. Every puzzle is built backwards from its answer.
+// The Puzzle Gym: coding puzzles made on the spot, so practice never runs out. Six kinds take
+// turns (build a path, pick a loop count, fix a path, change a box, say a times table, copy an
+// animal song) and they grow as the child solves more. Every puzzle is built backwards from its answer.
+import { PIECES } from "./levels.js";
 import { c, nums } from "./make.js";
 
 const STEPS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -12,6 +13,7 @@ export const SAYS = {
   bug: ["One arrow is wrong. Find it and fix it.", "एक तीर गलत है। ढूँढो और ठीक करो।"],
   box: ["Make me say {n}.", "मुझसे {n} बुलवाओ।"],
   table: ["Sing the table of {n}.", "{n} का पहाड़ा बोलो।"],
+  song: ["Listen! Then make the same song.", "सुनो! फिर वैसा ही गाना बनाओ।"],
 };
 
 const pick = (random, list) => list[Math.floor(random() * list.length)];
@@ -117,6 +119,16 @@ const KINDS = [
       goal: { said }, items: said.join("  "), friend: "🧮", say: SAYS.table, n: by,
     };
   },
+  // listen, then write the same song
+  (n, random) => {
+    const pieces = shuffle(random, ["moo", "woof", "meow", "quack", "baa", "ribbit"]).slice(0, n > 24 ? 4 : 3);
+    const solution = Array.from({ length: Math.min(6, 3 + Math.floor(n / 14)) }, () => pick(random, pieces));
+    if (new Set(solution).size === 1) solution[1] = pieces.find((id) => id !== solution[0]); // at least two animals
+    return {
+      mode: "plan", stage: "show", pieces, solution, slots: solution.length, song: true,
+      friends: pieces.map((id) => PIECES[id].animal), goal: { said: solution }, say: SAYS.song,
+    };
+  },
 ];
 
 /** Puzzle number `number` (from 1). `random` is Math.random unless a test says otherwise. */
@@ -124,5 +136,5 @@ export function makePuzzle(number, random = Math.random) {
   const kind = KINDS[(number - 1) % KINDS.length];
   const level = kind(number, random);
   // the colours of one of the worlds, a different one each time
-  return { ...level, id: 0, practice: true, number, world: (number - 1) % 15, spot: 0 };
+  return { ...level, id: 0, practice: true, number, world: (number - 1) % 16, spot: 0 };
 }

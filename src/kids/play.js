@@ -5,14 +5,16 @@ import { h, icon } from "../lib/dom.js";
 import { confetti } from "../lib/fx.js";
 import { sfx } from "../lib/sound.js";
 import { me } from "../lib/store.js";
-import { LEVELS, PIECES, PLAYGROUND, STICKERS, WORLDS, levelById } from "./levels.js";
-import { cardSeen, finish, sawCard, solved, starsOf } from "./progress.js";
+import { animalArt, animalIn } from "./animals.js";
+import { explain } from "./hints.js";
+import { CODER_LEVEL, LEVELS, PIECES, PLAYGROUND, STICKERS, WORLDS, levelById } from "./levels.js";
+import { cardSeen, finish, nextId, sawCard, solved, starsOf } from "./progress.js";
 import { codeLines, holeCount, inkOf, picture, play } from "./run.js";
-import { makeStage } from "./stage.js";
+import { makeStage, sing } from "./stage.js";
 import { L, PRAISE, w } from "./text.js";
 import { hush, say } from "./voice.js";
 
-const PYTHON = /("[^"]*"|\b\d+\b|\b(?:for|in|if|else|def)\b|\b[A-Za-z_]\w*(?=\())/g;
+const PYTHON = /("[^"]*"|"|\b\d+\b|\b(?:for|in|if|else|def)\b|\b[A-Za-z_]\w*(?=\())/g;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let listening = null; // the one physical-keyboard listener
 
@@ -26,6 +28,18 @@ export function paint(text) {
 }
 
 const button = (cls, onclick, label, ...kids) => h("button", { class: cls, type: "button", onclick, "aria-label": label }, ...kids);
+
+/** A small picture beside a line of code; tapping it says what the line does. */
+export function hint(line) {
+  const what = explain(line);
+  if (!what) return null;
+  const words = what.key ? w(what.key, what.n) : L(PIECES[what.piece].name);
+  return button("k-hint", () => {
+    hush();
+    const ms = what.animal ? sing(null, what.animal) : 0;
+    setTimeout(() => say(words), ms * .8);
+  }, words, h("span", { text: what.mark }), what.animal ? h("span", { class: "k-mini", html: animalArt(what.animal) }) : null);
+}
 
 export function openLevel(id) { return new LevelScreen(id ? levelById(id) : PLAYGROUND); }
 /** A level made on the spot (the puzzle gym). */
@@ -46,7 +60,26 @@ class LevelScreen {
     listening = new AbortController();
     document.addEventListener("keydown", (e) => this.key(e), { signal: listening.signal });
     if (level.teach && !cardSeen(this.world.id)) this.card();
-    else this.ask(true);
+    else this.begin();
+  }
+
+  /** Pip asks; in a song level the song then plays. */
+  async begin() {
+    this.ask(false);
+    const spoken = say(this.task);
+    if (!this.level.song) return;
+    const stage = this.stage;
+    await spoken;
+    if (this.stage === stage && this.alive && !this.busy && !this.won && !document.querySelector(".k-over")) await this.hear();
+  }
+
+  /** The song a song level wants copied: the calls of its answer, without showing the code. */
+  async hear() {
+    if (this.singing) return;
+    this.singing = true;
+    hush();
+    await this.stage.chorus(this.level.solution.map((id) => PIECES[id].animal));
+    this.singing = false;
   }
 
   get alive() { return this.root.isConnected; }
@@ -62,6 +95,8 @@ class LevelScreen {
     this.tray = h("div", { class: `k-tray ${level.mode === "type" ? "keys" : ""}`, dir: "ltr" });
     this.goButton = level.mode === "tap" ? null : button("k-go", () => this.run(), w("go"), icon("play"), h("span", { text: w("go") }));
     this.againButton = button("k-round", () => this.again(), w("again"), icon("refresh"));
+    this.singing = false;
+    if (level.song) stage.el.prepend(button("k-hear", () => this.hear(), w("hear"), h("span", { text: `🎵 ${w("hear")}` })));
     const title = level.practice ? `🧩 ${w("puzzle", level.number)}` : level.id ? `${world.icon} ${w("level", level.id)}` : `🎪 ${w("playground")}`;
     const dots = level.id ? h("div", { class: "k-dots", "aria-hidden": "true" },
       LEVELS.slice(level.world * 10, level.world * 10 + 10).map((l) => h("i", { class: l.id === level.id ? "here" : starsOf(l.id) ? "done" : "" }))) : h("div");
@@ -145,9 +180,9 @@ class LevelScreen {
     if (this.guide && !this.busy && !this.won) this.point();
   }
 
-  row(children, cls = "") {
+  row(children, cls = "", code = "") {
     // one box for the whole line: directly in a flex row, the spaces that indent Python would vanish
-    const li = h("li", { class: cls }, h("span", { class: "k-src" }, children));
+    const li = h("li", { class: cls }, h("span", { class: "k-src" }, children), hint(code));
     this.list.append(li);
     return li;
   }
@@ -156,20 +191,21 @@ class LevelScreen {
     const { level, answer } = this;
     this.list = h("ol");
     if (level.mode === "tap") {
-      for (const id of answer) this.lineEls.push(this.row(paint(PIECES[id].code)));
+      for (const id of answer) this.lineEls.push(this.row(paint(PIECES[id].code), "", PIECES[id].code));
       if (!answer.length) this.list.append(h("li", { class: "k-empty", text: w("empty") }));
     } else if (level.mode === "plan") {
-      for (const line of level.prelude || []) this.lineEls.push(this.row(paint(line || " "), "fixed"));
+      for (const line of level.prelude || []) this.lineEls.push(this.row(paint(line || " "), "fixed", line));
       answer.forEach((id, i) => {
         const line = id
           ? button("k-line", () => this.removeLine(i), `✕ ${PIECES[id].code}`, h("span", {}, paint(PIECES[id].code)), h("span", { class: "k-x", text: "✕" }))
           : button("k-line empty", () => {}, String(i + 1), h("span", { text: "…" }));
         this.planLines[i] = line;
-        const li = this.row(line);
+        const li = this.row(line, "", id ? PIECES[id].code : "");
         if (id) this.lineEls.push(li);
       });
     } else if (level.mode === "fill") {
       let hole = 0;
+      const filled = codeLines(level, answer);
       for (const text of level.code) {
         const parts = text.split("?");
         const nodes = [];
@@ -184,14 +220,14 @@ class LevelScreen {
           }
           nodes.push(...paint(part));
         });
-        this.lineEls.push(this.row(nodes.length ? nodes : " "));
+        this.lineEls.push(this.row(nodes.length ? nodes : " ", "", filled[this.lineEls.length]));
       }
     } else if (level.mode === "fix") {
       codeLines(level, answer).forEach((text, i) => {
         const line = button(`k-line${this.active === i ? " picked" : ""}${answer[0] === i ? " swapped" : ""}`,
           () => this.tapLine(i), `${i + 1}: ${text}`, h("span", {}, paint(text || " ")));
         this.planLines[i] = line;
-        this.lineEls.push(this.row(line));
+        this.lineEls.push(this.row(line, "", text));
       });
     } else {
       const typed = this.typed.split("\n");
@@ -199,7 +235,7 @@ class LevelScreen {
         const have = i < typed.length ? typed[i] : "";
         const current = !this.won && i === typed.length - 1 && this.typed !== this.target;
         this.lineEls.push(this.row([h("span", { class: "k-typed" }, paint(have)), current ? h("span", { class: "k-caret" }) : null,
-          h("span", { class: "k-ghost", text: line.slice(have.length) })]));
+          h("span", { class: "k-ghost", text: line.slice(have.length) })], "", line));
       });
     }
     this.code.replaceChildren(h("div", { class: "k-code-title" }, h("span", { text: "🐍" }), h("span", { text: w("python") })), this.list);
@@ -231,15 +267,15 @@ class LevelScreen {
     if (level.mode === "tap" || level.mode === "plan") {
       pieces = level.pieces.map((id) => {
         const p = PIECES[id];
-        const face = p.art ? h("span", { class: `k-face ${p.art}`, html: ART[p.art] }) : h("span", { class: "k-face", text: p.emoji });
+        const face = p.animal ? h("span", { class: "k-face beast", html: animalArt(p.animal) })
+          : p.art ? h("span", { class: `k-face ${p.art}`, html: ART[p.art] }) : h("span", { class: "k-face", text: p.emoji });
         const el = this.piece(id, [face, h("b", { text: L(p.name) }), h("code", { text: p.code })], () => this.tapPiece(id), L(p.name));
         el.classList.add(`p-${id}`);
         return el;
       });
     } else if (level.mode === "fill") {
       const choices = level.holes[this.active] || [];
-      pieces = choices.map((x) => this.piece(x.code, [
-        x.icon ? h("span", { class: `k-face${/^●+$/.test(x.icon) ? " dots" : ""}`, text: x.icon }) : null,
+      pieces = choices.map((x) => this.piece(x.code, [this.choiceFace(x),
         h("code", {}, paint(x.code))], () => this.tapChoice(x.code), x.code));
     } else if (level.mode === "fix") {
       // a line that starts four spaces in (inside a loop) wears an arrow, or the two would look alike
@@ -262,6 +298,14 @@ class LevelScreen {
     if (level.mode === "type" && this.typed !== this.target) this.pieceEls.get(this.target[this.typed.length])?.classList.add("glow");
   }
 
+  /** The picture on a choice: a drawn animal if that is what it shows, or its emoji. */
+  choiceFace(x) {
+    const beast = x.icon && animalIn(x.icon);
+    const art = beast ? animalArt(beast) : "";
+    if (art) return h("span", { class: "k-face beast", html: art });
+    return x.icon ? h("span", { class: `k-face${/^●+$/.test(x.icon) ? " dots" : ""}`, text: x.icon }) : null;
+  }
+
   // ---------------------------------------------------------------- the child taps
   tapPiece(id) {
     if (this.won) return;
@@ -271,15 +315,16 @@ class LevelScreen {
       sfx.click();
       this.answer.push(id);
       if (!piece.code.startsWith("print")) say(L(piece.name), { pip: true });
-      this.pump();
+      this.pump(); // a print is heard when Pip runs it
       return;
     }
     if (this.busy) return;
     const i = this.answer.indexOf(null);
     if (i < 0) { this.goButton.classList.add("ready"); return; }
     sfx.click();
-    say(L(piece.name), { pip: true });
     this.answer[i] = id;
+    if (piece.animal) { hush(); this.stage.call(piece.animal); }
+    else say(L(piece.name), { pip: true });
     this.stage.reset();
     this.ask(false);
     this.render();
@@ -297,7 +342,9 @@ class LevelScreen {
   tapChoice(code) {
     if (this.busy || this.won) return;
     sfx.click();
-    say(code.replace(/["()]+/g, " "), { pip: true });
+    const beast = animalIn(code);
+    if (beast) { hush(); this.stage.call(beast); }
+    else say(code.replace(/["()]+/g, " "), { pip: true });
     this.answer[this.active] = code;
     const next = this.answer.indexOf(null);
     if (next >= 0) this.active = next;
@@ -488,7 +535,12 @@ class LevelScreen {
     this.root.querySelectorAll(".k-point").forEach((el) => el.classList.remove("k-point"));
     const { level, answer } = this;
     let target = null;
-    if (level.mode === "tap") {
+    if (level.mode === "tap" && level.goal?.said) {
+      // only what was said last counts, so a wrong animal is no reason to start again
+      let got = Math.min(answer.length, level.solution.length - 1);
+      while (got && !answer.slice(-got).every((id, i) => id === level.solution[i])) got -= 1;
+      target = this.pieceEls.get(level.solution[got]);
+    } else if (level.mode === "tap") {
       const onTrack = answer.every((id, i) => id === level.solution[i]);
       target = onTrack ? this.pieceEls.get(level.solution[answer.length]) : this.againButton;
     } else if (level.mode === "plan") {
@@ -520,17 +572,30 @@ class LevelScreen {
   /** A new idea, shown once before the first level that uses it. */
   card() {
     const { teach } = this.world;
-    const start = () => { sfx.pop(); sawCard(this.world.id); shade.remove(); this.ask(true); };
+    const start = () => { sfx.pop(); sawCard(this.world.id); shade.remove(); this.begin(); };
+    const beast = animalIn(teach.code);
+    const parts = teach.parts?.map(([code, mark, meaning]) => button("k-part", () => {
+      hush();
+      if (animalIn(code)) sing(demo, beast);
+      say(L(meaning));
+    }, L(meaning), h("span", { class: "k-mark", text: mark }), h("code", { dir: "ltr" }, paint(code)), h("small", { text: L(meaning) })));
+    const demo = parts ? h("button", {
+      class: "k-creature k-demo", type: "button", "aria-label": beast, "data-animal": beast, html: animalArt(beast),
+      onclick: () => sing(demo, beast),
+    }) : null;
     const shade = this.over(
-      h("div", { class: "k-big", text: teach.icon }),
+      h("div", { class: "k-big", text: parts ? null : teach.icon }, demo),
       h("h2", { text: L(this.world.idea) }),
       h("pre", { class: "k-sample", dir: "ltr" }, paint(teach.code)),
+      parts ? h("div", { class: "k-parts" }, parts) : null,
       h("p", { text: L(teach.say) }),
       h("div", { class: "k-actions" },
         button("k-round", () => say(L(teach.say)), w("listen"), icon("speaker")),
         button("k-go", start, w("tryIt"), h("span", { text: w("tryIt") }), icon("next"))));
     this.ask(false);
-    say(L(teach.say));
+    if (!demo) say(L(teach.say));
+    // the animal calls first, then Pip explains
+    else setTimeout(() => { if (shade.isConnected) say(L(teach.say)); }, sing(demo, beast));
   }
 
   async win() {
@@ -550,15 +615,17 @@ class LevelScreen {
     const praise = L(PRAISE[(level.id || level.number) % PRAISE.length]);
     const last = level.id === LEVELS.length;
     const worldDone = !level.practice && level.spot === 9;
-    // a certificate for the first hundred (coder), and another at the very end (super coder)
-    const diploma = level.id === 100 || last;
+    // a certificate after the typing world (coder), and another at the very end (super coder)
+    const diploma = level.id === CODER_LEVEL || last;
     const note = level.note ? L(level.note) : "";
-    const next = level.practice ? () => app.gym() : last ? () => app.kidMap(level.world) : () => app.level(level.id + 1);
+    // a world already finished (before new ones were added in front of it) is stepped over
+    const after = worldDone && starsOf(level.id + 1) ? nextId() : level.id + 1;
+    const next = level.practice ? () => app.gym() : last ? () => app.kidMap(level.world) : () => app.level(after);
     const onward = w(level.practice ? "nextPuzzle" : last ? "map" : worldDone ? "nextWorld" : "next");
-    this.over(
+    const shade = this.over(
       h("div", { class: "k-stars", "aria-label": `${stars} / 3` }, [1, 2, 3].map((n) => h("span", { class: n <= stars ? "" : "off", text: "⭐" }))),
       diploma ? this.certificate() : [
-        level.practice ? null : h("div", { class: "k-sticker", text: STICKERS[level.id - 1] }),
+        level.practice ? null : this.sticker(STICKERS[level.id - 1]),
         first ? h("small", { text: w("newSticker") }) : null,
         h("h2", { text: worldDone ? `🏆 ${w("done", L(world.name))}` : praise }),
       ],
@@ -567,14 +634,24 @@ class LevelScreen {
       h("div", { class: "k-actions" },
         button("k-round", () => this.again(), w("replay"), icon("refresh")),
         button("k-go ready", () => this.leave(next), onward, h("span", { text: onward }), icon("next"))));
+    if (worldDone) shade.prepend(h("div", { class: "k-balloons", "aria-hidden": "true" }, Array.from({ length: 9 }, (_, i) => h("i", { style: `--i:${i}`, text: "🎈" }))));
     say([praise, note].filter(Boolean).join(" "));
+  }
+
+  /** The level's sticker. An animal one calls when tapped. */
+  sticker(mark) {
+    const beast = animalIn(mark);
+    const el = h("div", { class: "k-sticker", text: mark });
+    if (beast) el.addEventListener("click", () => sing(null, beast));
+    return el;
   }
 
   certificate() {
     const name = h("input", { class: "k-name", value: me.name, maxlength: "30", placeholder: w("certName"), "aria-label": w("certName"), dir: "auto" });
     name.addEventListener("input", () => { me.name = name.value; });
     const { id } = this.level;
-    return h("div", { class: "k-cert" }, h("div", { class: "k-big", text: id === 100 ? "🎓" : "🏆" }), h("h2", { text: w(id === 100 ? "cert" : "superCert") }), name,
+    const coder = id === CODER_LEVEL;
+    return h("div", { class: "k-cert" }, h("div", { class: "k-big", text: coder ? "🎓" : "🏆" }), h("h2", { text: w(coder ? "cert" : "superCert") }), name,
       h("p", { text: w("certText", id) }), button("k-round wide", () => window.print(), w("certPrint"), h("span", { text: `🖨️ ${w("certPrint")}` })));
   }
 }

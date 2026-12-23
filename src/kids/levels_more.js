@@ -1,9 +1,9 @@
-// Levels 101-150, for a child who has finished the first ten worlds (or a bigger child who
+// Levels 111-160, for a child who has finished the first eleven worlds (or a bigger child who
 // opens every level in the grown-ups' corner). Five more ideas that real programmers use:
 //
-//   11  drawing with code (loops inside loops)     14  dictionaries
-//   12  finding and fixing bugs                    15  making games (your words with inputs,
-//   13  while loops and comparisons                    return, elif, random, input)
+//   12  drawing with code (loops inside loops)     15  dictionaries
+//   13  finding and fixing bugs                    16  making games (your words with inputs,
+//   14  while loops and comparisons                    return, elif, random, input)
 import { LOOP, c, did, fill, fix, nums, plan, said, str, tap } from "./make.js";
 
 const art = { goal: { draw: true } };

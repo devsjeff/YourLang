@@ -1,13 +1,14 @@
-// The levels a child plays, in worlds of ten: the first ten worlds here, five more in levels_more.js.
+// The levels a child plays, in worlds of ten: the first eleven worlds here, five more in levels_more.js.
 //
 // Every level is real Python. The child taps pieces, the pieces become lines of Python, and the
 // interpreter in src/engine runs them. One new idea per world, one small step per level:
 //
-//   1  tap a word, Pip does it        6  boxes with names (variables)
-//   2  make a plan (a program)        7  if / else
-//   3  print("...")                   8  lists
-//   4  for i in range(n)              9  def (your own words)
-//   5  numbers, + and -              10  typing real code
+//   1  tap a word, Pip does it        7  boxes with names (variables)
+//   2  make a plan (a program)        8  if / else
+//   3  print() with animal sounds     9  lists
+//   4  print() with any words        10  def (your own words)
+//   5  for i in range(n)             11  typing real code
+//   6  numbers, + and -
 //
 // Text is a pair: [English, Hindi]. Keep it short: it is read aloud to a child.
 //
@@ -30,11 +31,17 @@ export const PIECES = {
   three: { code: "print(3)", emoji: "🤟", name: ["Say 3", "3 बोलो"] },
   four: { code: "print(4)", emoji: "🖖", name: ["Say 4", "4 बोलो"] },
   stair: { code: "stair()", emoji: "🪜", name: ["Stair", "सीढ़ी"] },
+  moo: { code: 'print("moo")', animal: "cow", name: ["Cow", "गाय"] },
+  woof: { code: 'print("woof")', animal: "dog", name: ["Dog", "कुत्ता"] },
+  meow: { code: 'print("meow")', animal: "cat", name: ["Cat", "बिल्ली"] },
+  quack: { code: 'print("quack")', animal: "duck", name: ["Duck", "बत्तख"] },
+  baa: { code: 'print("baa")', animal: "sheep", name: ["Sheep", "भेड़"] },
+  ribbit: { code: 'print("ribbit")', animal: "frog", name: ["Frog", "मेंढक"] },
   fd: { code: "forward(100)", emoji: "✏️", name: ["Forward", "आगे"] },
   rt: { code: "turn_right(90)", emoji: "↪️", name: ["Turn", "मुड़ो"] },
 };
 
-// ---------------------------------------------------------------- the first ten worlds
+// ---------------------------------------------------------------- the first eleven worlds
 const FIRST_WORLDS = [
   {
     id: "beach", icon: "🏖️", sky: "#8fdcff", ground: "#ffe3a3", name: ["Pip's Beach", "पिप का बीच"],
@@ -98,11 +105,48 @@ const FIRST_WORLDS = [
     ],
   },
   {
+    id: "friends", deco: ["🌾", "🌻"], icon: "🐮", sky: "#bfe8ff", ground: "#a8dd72", name: ["Animal Friends", "जानवर दोस्त"],
+    idea: ["print() says it out loud", "print() ज़ोर से बोलता है"],
+    teach: {
+      icon: "🐮", code: 'print("moo")',
+      parts: [
+        ["print", "📣", ["say it out loud", "ज़ोर से बोलो"]],
+        ['"moo"', "💬", ["the sound to say", "जो आवाज़ बोलनी है"]],
+      ],
+      say: ["Animals talk! In Python, print means: say it. The sound goes inside the marks.", "जानवर बोलते हैं! पाइथन में print का मतलब है: बोलो। आवाज़ निशानों के अंदर रहती है।"],
+    },
+    levels: [
+      tap(null, ["moo"], ["moo"],
+        ["Tap the cow. Listen!", "गाय को दबाओ। सुनो!"], {
+          friends: ["cow"], hand: true, goal: said("moo"), note: ["print means: say it!", "print का मतलब: बोलो!"] }),
+      tap(null, ["moo", "woof"], ["woof"],
+        ["Now make the dog talk.", "अब कुत्ते से बुलवाओ।"], { friends: ["cow", "dog"], hand: true, goal: said("woof") }),
+      tap(null, ["meow", "quack", "moo"], ["meow", "quack"],
+        ["First the cat. Then the duck.", "पहले बिल्ली। फिर बत्तख।"], { friends: ["cat", "duck", "cow"], goal: said("meow", "quack") }),
+      plan(null, ["moo", "quack"], ["moo", "moo"],
+        ["Make the cow talk two times. Press GO!", "गाय से दो बार बुलवाओ। GO दबाओ!"], { friends: ["cow", "duck"], hand: true, goal: said("moo", "moo") }),
+      plan(null, ["baa", "ribbit"], ["baa", "baa", "ribbit"],
+        ["Sheep, sheep, then frog.", "भेड़, भेड़, फिर मेंढक।"], { friends: ["sheep", "frog"], goal: said("baa", "baa", "ribbit") }),
+      fill(['print("?")'], [[c("woof", "🐶"), c("moo", "🐮"), c("meow", "🐱")]], ["moo"],
+        ["Which word does the cow say?", "गाय कौन सा शब्द बोलती है?"], { friends: ["cow"], goal: said("moo") }),
+      fill(['print("?")'], [[c("tweet", "🐦"), c("oink", "🐷"), c("roar", "🦁")]], ["roar"],
+        ["Make the lion roar.", "शेर से दहाड़ लगवाओ।"], { friends: ["lion"], goal: said("roar") }),
+      fill(['print("?")', 'print("?")'], [[c("oink", "🐷"), c("quack", "🦆")], [c("quack", "🦆"), c("oink", "🐷")]], ["oink", "quack"],
+        ["First the pig. Then the duck.", "पहले सूअर। फिर बत्तख।"], { friends: ["pig", "duck"], goal: said("oink", "quack") }),
+      fill(["print(?)"], [[str("baa", "🐑"), str("tweet", "🐦")]], ['"tweet"'],
+        ["The bird sings. Give me its word.", "चिड़िया गाती है। उसका शब्द दो।"], { friends: ["bird"], goal: said("tweet") }),
+      plan(null, ["moo", "woof", "quack"], ["moo", "woof", "quack"],
+        ["Listen to the song. Then make it.", "गाना सुनो। फिर वैसा ही बनाओ।"], {
+          friends: ["cow", "dog", "duck"], song: true, goal: said("moo", "woof", "quack"),
+          note: ["Three lines of Python! You are a coder!", "पाइथन की तीन लाइनें! तुम कोडर हो!"] }),
+    ],
+  },
+  {
     id: "town", deco: ["🏠", "🌳"], icon: "🎤", sky: "#ffd6e8", ground: "#ffe9b8", name: ["Talking Town", "बोलता शहर"],
-    idea: ["print() makes Pip talk", "print() से पिप बोलता है"],
+    idea: ["print() can say any words", "print() कोई भी शब्द बोलता है"],
     teach: {
       icon: "💬", code: 'print("hi")',
-      say: ["I can talk! The magic word is print. The words go inside the quotes.", "मैं बोल सकता हूँ! जादुई शब्द है print। बोलने वाली बात इन निशानों के अंदर रखते हैं।"],
+      say: ["You know print! It can say any words. Keep them inside the quotes.", "तुम print जानते हो! ये कोई भी शब्द बोल सकता है। शब्द निशानों के अंदर रखो।"],
     },
     levels: [
       fill(["print(?)"], [[str("hi", "👋")]], ['"hi"'],
@@ -357,6 +401,9 @@ export const LEVELS = WORLDS.flatMap((world, w) => world.levels.map((level, i) =
 
 export const levelById = (id) => LEVELS[id - 1];
 
+/** The last level of the typing world: the child's first certificate. */
+export const CODER_LEVEL = LEVELS.find((l) => l.spot === 9 && WORLDS[l.world].id === "rocket").id;
+
 /** A place to play with no task: every move Pip knows. */
 export const PLAYGROUND = {
   id: 0, world: 0, spot: 0, mode: "tap", stage: "grid", free: true,
@@ -365,5 +412,5 @@ export const PLAYGROUND = {
   say: ["Play! Tell me anything.", "खेलो! मुझे कुछ भी बोलो।"],
 };
 
-/** One sticker for every level. */
-export const STICKERS = [..."🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦆🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🐢🐍🦎🐙🦑🦐🦀🐡🐠🐟🐬🐳🐋🦈🐊🐅🐆🦓🦍🐘🦏🐪🐫🦒🐃🐂🐄🍎🍌🍇🍓🍉🍒🍑🍍🥝🍅🥕🌽🍕🍔🍟🌭🍿🍩🍪🎂🚗🚕🚌🚑🚒🚜🚲🚂🚁🚀⛵🛸🎈🎁🧸⚽🏀🎸🌈👑🌸🌼🌻🌷🌹🍀🌵🌴🌲🍄🐚🌙🌍🌋🗻🏰🗼🗽🎡🎢🎠🎪🎨🎭🎯🎲🎮🎺🎻🥁🏏🏑🏸🎾🏐🏓🥇🏆🎓📚🔭🔬💎🔮🪁🧩🤖👾🛺🌟"];
+/** One sticker for every level. (The third ten belong to the Animal Friends.) */
+export const STICKERS = [..."🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦆🐑🐐🐓🦃🦢🦩🦚🦜🦔🦥🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🐢🐍🦎🐙🦑🦐🦀🐡🐠🐟🐬🐳🐋🦈🐊🐅🐆🦓🦍🐘🦏🐪🐫🦒🐃🐂🐄🍎🍌🍇🍓🍉🍒🍑🍍🥝🍅🥕🌽🍕🍔🍟🌭🍿🍩🍪🎂🚗🚕🚌🚑🚒🚜🚲🚂🚁🚀⛵🛸🎈🎁🧸⚽🏀🎸🌈👑🌸🌼🌻🌷🌹🍀🌵🌴🌲🍄🐚🌙🌍🌋🗻🏰🗼🗽🎡🎢🎠🎪🎨🎭🎯🎲🎮🎺🎻🥁🏏🏑🏸🎾🏐🏓🥇🏆🎓📚🔭🔬💎🔮🪁🧩🤖👾🛺🌟"];

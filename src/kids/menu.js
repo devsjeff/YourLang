@@ -1,4 +1,4 @@
-// Around the levels: the welcome, the map of ten worlds, the sticker book and the grown-ups' page.
+// Around the levels: the welcome, the map of worlds, the sticker book and the grown-ups' page.
 import { app } from "../app.js";
 import { parentGate } from "../game/sheets.js";
 import { h, icon, toast } from "../lib/dom.js";
@@ -8,6 +8,8 @@ import { me, save } from "../lib/store.js";
 import { LEVELS, STICKERS, WORLDS } from "./levels.js";
 import { doneCount, eraseKid, nextId, solvedCount, starCount, starsOf, unlocked } from "./progress.js";
 import { KID_LANGS, L, kidLang, markLang, setKidLang, w } from "./text.js";
+import { animalIn } from "./animals.js";
+import { creature, sing } from "./stage.js";
 import { canSpeak, hush, say } from "./voice.js";
 
 const root = () => document.getElementById("app");
@@ -46,12 +48,13 @@ export function welcome() {
     sfx.pop();
     say(`${w("hello")} ${w("welcome")}`, { pip: true });
   }, "Pip", h("img", { src: "assets/pip.webp", alt: "", draggable: "false" }));
+  const pals = (...kinds) => h("div", { class: "k-pals" }, kinds.map((kind) => creature(kind, "", "k-pal")));
   mount(h("div", { class: "kid k-welcome" },
     h("header", { class: "k-bar" },
       h("div", { class: "k-brand", dir: "ltr" }, "Your", h("b", { text: "Lang" })),
       languages(welcome)),
     h("main", {},
-      bubble, pip,
+      bubble, h("div", { class: "k-party" }, pals("cow", "cat"), pip, pals("dog", "duck")),
       button("k-start", () => { sfx.pop(); app.level(nextId()); }, w("play"), icon("play")),
       h("p", { class: "k-start-label", text: started ? w("playLevel", nextId()) : w("play") }),
       started ? h("div", { class: "k-row" },
@@ -94,6 +97,7 @@ export function kidMap(focus) {
         card("play", () => app.level(0), "🎪", w("playground"), w("playgroundSub")),
         card("gym", () => app.gym(), "🧩", w("gym"), solvedCount() ? `${w("gymSub")} · ✅ ${solvedCount()}` : w("gymSub")),
         card("studio", () => app.studio(), "🎨", w("studio"), w("studioSub")),
+        card("band", () => app.band(), "🎵", w("band"), w("bandCard")),
       ] : null,
       worlds)));
   const here = screen.querySelector(`#world-${focus ?? Math.floor((next - 1) / 10)}`);
@@ -112,8 +116,10 @@ export function stickers() {
           if (!got) return;
           const el = e.currentTarget;
           el.classList.remove("jump"); void el.offsetWidth; el.classList.add("jump");
-          sfx.pop();
-          say(sticker, { pip: true });
+          const beast = animalIn(sticker);
+          hush();
+          if (beast) sing(null, beast); // an animal calls; anything else Pip names
+          else { sfx.pop(); say(sticker, { pip: true }); }
         }, got ? sticker : String(i + 1), h("span", { text: got ? sticker : String(i + 1) }));
       })))));
 }
