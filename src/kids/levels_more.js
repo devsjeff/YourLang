@@ -1,0 +1,177 @@
+// Levels 101-150, for a child who has finished the first ten worlds (or a bigger child who
+// opens every level in the grown-ups' corner). Five more ideas that real programmers use:
+//
+//   11  drawing with code (loops inside loops)     14  dictionaries
+//   12  finding and fixing bugs                    15  making games (your words with inputs,
+//   13  while loops and comparisons                    return, elif, random, input)
+import { LOOP, c, did, fill, fix, nums, plan, said, str, tap } from "./make.js";
+
+const art = { goal: { draw: true } };
+const HELLO = ["hello = {", '    "India": "namaste",', '    "Japan": "konnichiwa",', "}"];
+
+export const MORE_WORLDS = [
+  {
+    id: "rangoli", deco: ["🪔", "🌸"], icon: "🎨", sky: "#ffd9a0", ground: "#e2906b", name: ["Rangoli Art", "रंगोली कला"],
+    idea: ["Draw pictures with code", "कोड से चित्र बनाओ"],
+    teach: {
+      icon: "✏️", code: "forward(100)\nturn_right(90)",
+      say: ["I can draw! forward makes a line. turn_right turns me around a corner.", "मैं चित्र बना सकता हूँ! forward से लाइन बनती है। turn_right से मैं मुड़ता हूँ।"],
+    },
+    levels: [
+      tap(null, ["fd"], ["fd"], ["Tap forward and watch me draw a line!", "forward दबाओ और देखो लाइन बनती है!"], { ...art, hand: true }),
+      plan(null, ["fd", "rt"], ["fd", "rt", "fd"], ["Draw a corner: forward, turn, forward.", "एक कोना बनाओ: आगे, मुड़ो, आगे।"], { ...art, hand: true }),
+      tap(null, ["fd", "rt"], ["fd", "rt", "fd", "rt", "fd", "rt", "fd"], ["Draw a square. Four lines, with turns.", "चौकोर बनाओ। चार लाइनें, बीच में मोड़।"], art),
+      fill(LOOP(["    forward(100)", "    turn_right(90)"]), [nums(2, 3, 4)], ["4"],
+        ["A loop can draw the square. How many sides?", "लूप भी चौकोर बना सकता है। कितनी भुजाएँ?"], art),
+      fill(["for i in range(3):", "    forward(100)", "    turn_right(?)"], [[c("60"), c("90"), c("120")]], ["120"],
+        ["Draw a triangle. Pick the big turn.", "त्रिकोण बनाओ। बड़ा मोड़ चुनो।"], art),
+      fill(["pen_color(?)", "for i in range(4):", "    forward(100)", "    turn_right(90)"], [[str("orange", "🟠"), str("green", "🟢"), str("blue", "🔵")]], ['"green"'],
+        ["Draw a green square.", "हरा चौकोर बनाओ।"], art),
+      fill(["for i in range(?):", "    forward(60)", "    turn_right(60)"], [nums(4, 5, 6)], ["6"],
+        ["A bee's home has six sides. Draw one!", "मधुमक्खी के घर की छह भुजाएँ होती हैं। बनाओ!"], art),
+      fill(["def petal():", "    forward(70)", "    dot(34)", "    backward(70)", "", "for i in range(?):", "    petal()", "    turn_right(60)"], [nums(3, 4, 6)], ["6"],
+        ["Make a flower with six petals.", "छह पंखुड़ियों वाला फूल बनाओ।"], art),
+      fill(["for i in range(?):", "    for j in range(4):", "        forward(70)", "        turn_right(90)", "    turn_right(90)"], [nums(2, 3, 4)], ["4"],
+        ["A loop inside a loop! Make four windows.", "लूप के अंदर लूप! चार खिड़कियाँ बनाओ।"], art),
+      fill(["for i in range(8):", "    pen_color(?)", "    for j in range(4):", "        forward(80)", "        turn_right(90)", "    turn_right(?)"],
+        [[str("red", "🔴"), str("orange", "🟠")], [c("90"), c("45")]], ['"orange"', "45"],
+        ["Orange rangoli! For eight squares, turn forty five.", "नारंगी रंगोली! आठ चौकोर के लिए पैंतालीस मोड़ो।"], {
+          ...art, note: ["A loop inside a loop is called a NESTED LOOP.", "लूप के अंदर लूप को नेस्टेड लूप कहते हैं।"] }),
+    ],
+  },
+  {
+    id: "bugs", deco: ["🐞", "🩹"], icon: "🐞", sky: "#c9f2e4", ground: "#bfe3ff", name: ["Bug Hospital", "बग अस्पताल"],
+    idea: ["Find the mistake and fix it", "गलती ढूँढो और ठीक करो"],
+    teach: {
+      icon: "🔍", code: 'print(hi)\nprint("hi")',
+      say: ["A mistake in code is called a BUG. Tap the wrong line. Then pick the right one.", "कोड की गलती को BUG कहते हैं। गलत लाइन दबाओ। फिर सही लाइन चुनो।"],
+    },
+    levels: [
+      fix(["right()", "left()", "right()"], 1, [c("right()"), c("up()"), c("down()")], "right()",
+        ["One line goes the wrong way. Fix it!", "एक लाइन उलटी तरफ़ जाती है। ठीक करो!"], { map: ["P..*"], hand: true }),
+      fix(["for i in range(2):", "    right()"], 0, [c("for i in range(1):"), c("for i in range(3):")], "for i in range(3):",
+        ["I stop too early. Fix the number.", "मैं पहले ही रुक जाता हूँ। गिनती ठीक करो।"], { map: ["P..*"] }),
+      fix(["clap()", "jmup()"], 1, [c("jump()"), c("spin()")], "jump()",
+        ["Clap, then jump. One word is spelled wrong.", "ताली, फिर कूद। एक शब्द की स्पेलिंग गलत है।"], { goal: did("clap", "jump") }),
+      fix(['print("Pip")', "print(hello)"], 1, [c('print("hello")'), c("print(hullo)")], 'print("hello")',
+        ["Something is missing around a word. Find it!", "एक शब्द के आस-पास कुछ छूट गया है। ढूँढो!"], { goal: said("Pip", "hello") }),
+      fix(["for i in range(3)", "    clap()"], 0, [c("for i in range(3)."), c("for i in range(3):")], "for i in range(3):",
+        ["A tiny mark is missing. Find the line.", "एक छोटा निशान छूट गया है। लाइन ढूँढो।"], { goal: did("clap", "clap", "clap") }),
+      fix(["apples = 3", "apples = apples - 1", "print(apples)"], 1, [c("apples = apples + 2"), c("apples = apples + 1"), c("apples = apples")], "apples = apples + 1",
+        ["You got one more apple. Make me say 4.", "तुम्हें एक और सेब मिला। मुझसे 4 बुलवाओ।"], { goal: said(4) }),
+      fix(['toy = "🧸"', "print(toi)"], 1, [c('print("toy")'), c("print(toy)"), c("print(Toy)")], "print(toy)",
+        ["I cannot find the box. Check its name.", "मुझे डिब्बा नहीं मिल रहा। नाम जाँचो।"], { goal: said("🧸") }),
+      fix(["for i in range(3):", "    jump()", '    print("yay")'], 2, [c('    print("YAY")'), c('print("yay")'), c("    jump()")], 'print("yay")',
+        ["Jump three times, then say yay only once.", "तीन बार कूदो, फिर yay सिर्फ़ एक बार बोलो।"], {
+          goal: { ...did("jump", "jump", "jump"), ...said("yay") } }),
+      fix(['weather = "rain"', 'if weather = "rain":', '    print("☂️")'], 1,
+        [c('if weather == "sun":'), c('weather = "sun"'), c('if weather == "rain":')], 'if weather == "rain":',
+        ["It is raining! The question needs two equal signs.", "बारिश है! सवाल में दो बराबर के निशान चाहिए।"], { goal: said("☂️"), weather: "rain" }),
+      fix(['train = ["🐶", "🐱", "🐸"]', "print(train[3])"], 1, [c("print(train[0])"), c("print(train[1])"), c("print(train[2])")], "print(train[2])",
+        ["Call the frog. There is no wagon number three!", "मेंढक को बुलाओ। तीन नंबर का कोई डिब्बा नहीं है!"], {
+          goal: said("🐸"), note: ["Finding and fixing mistakes is called DEBUGGING.", "गलती ढूँढकर ठीक करने को डिबगिंग कहते हैं।"] }),
+    ],
+  },
+  {
+    id: "cricket", deco: ["🏏", "🏆"], icon: "🏏", sky: "#bfe6ff", ground: "#9fdc7a", name: ["Cricket Ground", "क्रिकेट मैदान"],
+    idea: ["while: keep going until done", "while: पूरा होने तक करते रहो"],
+    teach: {
+      icon: "🔄", code: "while runs < 4:\n    runs = runs + 1",
+      say: ["while means: keep doing it, as long as it is true. Then stop.", "while का मतलब: जब तक बात सच है, करते रहो। फिर रुक जाओ।"],
+    },
+    levels: [
+      fill(["runs = 0", "runs = runs + ?", "print(runs)"], [nums(2, 4, 6)], ["4"],
+        ["You hit a four! Add it to the score.", "तुमने चौका मारा! स्कोर में जोड़ो।"], { friend: "🏏", goal: said(4), hand: true }),
+      fill(["runs = 0", "while runs < ?:", "    runs = runs + 1", "    print(runs)"], [nums(2, 3, 4)], ["3"],
+        ["Count the runs: one, two, three.", "रन गिनो: एक, दो, तीन।"], { friend: "🏏", goal: said(1, 2, 3) }),
+      fill(["runs = 0", "while runs < 6:", "    runs = runs + ?", "    print(runs)"], [nums(1, 2, 3)], ["2"],
+        ["Run two at a time, up to six.", "दो-दो रन लो, छह तक।"], { friend: "🏃", goal: said(2, 4, 6) }),
+      fill(["balls = 3", "while balls > ?:", "    print(balls)", "    balls = balls - 1", 'print("out")'], [nums(0, 1, 2)], ["0"],
+        ["Count down every ball, then say out.", "हर गेंद उलटी गिनो, फिर out बोलो।"], { friend: "🥎", goal: said(3, 2, 1, "out") }),
+      fill(["runs = 0", "balls = 6", "while ? < 4:", "    runs = runs + 2", "print(runs)"], [[c("balls", "🥎"), c("runs", "🏃")]], ["runs"],
+        ["Keep batting until you have four runs.", "चार रन होने तक बल्लेबाज़ी करो।"], { friend: "🏏", goal: said(4) }),
+      fill(["runs = 8", "if runs > ?:", '    print("🏆")', "else:", '    print("again")'], [[c("6"), c("10"), c("12")]], ["6"],
+        ["You need more than six runs to win.", "जीतने के लिए छह से ज़्यादा रन चाहिए।"], { friend: "👧", goal: said("🏆") }),
+      fill(["runs = 2", "wickets = 5", "if runs > 5 ? wickets > 3:", '    print("yay")'], [[c("and", "🤝"), c("or", "🔀")]], ["or"],
+        ["Cheer if ONE of them is true.", "अगर कोई एक भी सच है, तो खुशी मनाओ।"], { friend: "📣", goal: said("yay") }),
+      fill(["runs = 9", "balls = 0", "if runs > 5 ? balls > 0:", '    print("play")', "else:", '    print("stop")'], [[c("or", "🔀"), c("and", "🤝")]], ["and"],
+        ["No balls left! Both must be true to play.", "गेंदें खत्म! खेलने के लिए दोनों सच होने चाहिए।"], { friend: "🥎", goal: said("stop") }),
+      fill(["steps = 0", "while steps < ?:", "    right()", "    steps = steps + 1"], [nums(2, 3, 4)], ["4"],
+        ["Run to the bat, counting every step.", "हर कदम गिनते हुए बल्ले तक दौड़ो।"], { map: ["P...F"], friend: "🏏" }),
+      fill(["runs = 0", "for ball in [4, 6, 1]:", "    runs = runs + ?", "print(runs)"], [[c("1", "●"), c("ball", "🥎"), c("4", "●●●●")]], ["ball"],
+        ["Add up the runs from every ball.", "हर गेंद के रन जोड़ो।"], {
+          friend: "🏆", goal: said(11), note: ["while repeats as long as something is true.", "while तब तक दोहराता है जब तक बात सच हो।"] }),
+    ],
+  },
+  {
+    id: "tour", deco: ["🗼", "🛕"], icon: "🌍", sky: "#cfe0ff", ground: "#ffe2b8", name: ["World Tour", "दुनिया की सैर"],
+    idea: ["A dictionary finds things by name", "डिक्शनरी नाम से चीज़ ढूँढती है"],
+    teach: {
+      icon: "📖", code: 'hello = {"India": "namaste"}\nprint(hello["India"])',
+      say: ["A dictionary keeps pairs. Say the name, and get its partner!", "डिक्शनरी जोड़ियाँ रखती है। नाम बोलो, उसका साथी मिलेगा!"],
+    },
+    levels: [
+      fill([...HELLO, "print(hello[?])"], [[str("Japan", "🗻"), str("India", "🛕")]], ['"India"'],
+        ["Say hello to your friend from India.", "भारत वाले दोस्त को हेलो बोलो।"], { friend: "👧", goal: said("namaste"), hand: true }),
+      fill([...HELLO, "print(hello[?])"], [[str("India", "🛕"), str("Japan", "🗻")]], ['"Japan"'],
+        ["Now greet the friend from Japan.", "अब जापान वाले दोस्त को हेलो बोलो।"], { friend: "👦", goal: said("konnichiwa") }),
+      fill(['hello = {"India": "namaste"}', 'hello["Spain"] = ?', 'print(hello["Spain"])'], [[str("namaste", "🙏"), str("hola", "👋")]], ['"hola"'],
+        ["In Spain they say hola. Add it!", "स्पेन में hola कहते हैं। इसे जोड़ो!"], { friend: "💃", goal: said("hola") }),
+      fill(["food = {", '    "India": "🍛",', '    "Italy": "🍕",', '    "Japan": "🍣",', "}", "print(food[?])"],
+        [[str("India", "🛕"), str("Italy", "🏛️"), str("Japan", "🗻")]], ['"Italy"'],
+        ["Our guest is from Italy. Serve their food.", "मेहमान इटली से है। उनका खाना परोसो।"], { friend: "🧑‍🍳", goal: said("🍕") }),
+      fill(["hello = {", '    "Tamil": "vanakkam",', '    "Bengali": "nomoshkar",', '    "Punjabi": "sat sri akal",', "}", "print(hello[?])"],
+        [[str("Bengali", "🐯"), str("Tamil", "🛕"), str("Punjabi", "🌾")]], ['"Tamil"'],
+        ["India has many hellos. Say the Tamil one.", "भारत में कई तरह के हेलो हैं। तमिल वाला बोलो।"], { friend: "👵", goal: said("vanakkam") }),
+      fill(["hello = {", '    "Kenya": "jambo",', '    "France": "bonjour",', "}", "for place in hello:", "    print(?)"], [[c("place", "📍"), c("hello[place]", "👋")]], ["hello[place]"],
+        ["Say every hello in the book.", "किताब का हर हेलो बोलो।"], { friend: "📖", goal: said("jambo", "bonjour") }),
+      fill(["sound = {", '    "cow": "moo",', '    "dog": "woof",', "}", "for animal in ?:", "    print(sound[animal])"], [[str("sound", "🔤"), c("sound", "📖")]], ["sound"],
+        ["Make every animal talk.", "हर जानवर से बुलवाओ।"], { friend: "🐮", goal: said("moo", "woof") }),
+      fill(["price = {", '    "mango": 5,', '    "banana": 2,', "}", 'print(price["mango"] + price[?])'], [[str("mango", "🥭"), str("banana", "🍌")]], ['"banana"'],
+        ["Buy one mango and one banana. Total?", "एक आम और एक केला खरीदो। कुल कितना?"], { friend: "🛒", goal: said(7) }),
+      fill(['age = {"Asha": 6, "Ben": 8}', 'if age["Asha"] ? age["Ben"]:', '    print("Asha")', "else:", '    print("Ben")'], [[c("<"), c(">")]], [">"],
+        ["Who is older? Make me say the name.", "कौन बड़ा है? मुझसे नाम बुलवाओ।"], { friend: "🎂", goal: said("Ben") }),
+      fill([...HELLO, "def greet(place):", "    print(hello[?])", 'greet("Japan")', 'greet("India")'], [[str("India", "🔤"), c("place", "📍")]], ["place"],
+        ["Teach me to greet any place.", "मुझे किसी भी जगह को हेलो बोलना सिखाओ।"], {
+          friend: "🌍", goal: said("konnichiwa", "namaste"), note: ["A dictionary finds a thing by its name.", "डिक्शनरी नाम से चीज़ ढूँढ लेती है।"] }),
+    ],
+  },
+  {
+    id: "games", deco: ["🎲", "🎮"], icon: "🎮", sky: "#c9c4ff", ground: "#9a8ee6", name: ["Game Maker", "गेम बनाओ"],
+    idea: ["Make your own games", "अपने गेम बनाओ"],
+    teach: {
+      icon: "🎮", code: 'name = input("Your name: ")\nprint("Hi " + name)',
+      say: ["Now make games! input asks a question and waits for your answer.", "अब गेम बनाओ! input सवाल पूछता है और तुम्हारे जवाब का इंतज़ार करता है।"],
+    },
+    levels: [
+      fill(["def walk(steps):", "    for i in range(steps):", "        right()", "", "walk(?)"], [nums(2, 3, 4)], ["4"],
+        ["My walk word needs a number. How far?", "मेरे walk शब्द को गिनती चाहिए। कितनी दूर?"], { map: ["P...*"], hand: true }),
+      fill(["def go(n):", "    for i in range(n):", "        right()", "def climb(n):", "    for i in range(n):", "        up()", "go(?)", "climb(?)"],
+        [nums(2, 3, 4), nums(1, 2, 3)], ["4", "2"],
+        ["Go across, then climb to the castle.", "पहले आगे जाओ, फिर किले तक चढ़ो।"], { map: ["....F", ".....", "P...."], friend: "🏰" }),
+      fill(["def double(n):", "    return n * 2", "", "print(double(?))"], [nums(4, 5, 6)], ["5"],
+        ["Make ten with the double machine.", "डबल मशीन से दस बनाओ।"], { friend: "🤖", goal: said(10) }),
+      fill(["for i in range(1, ?):", "    print(2 * i)"], [[c("4"), c("5"), c("6")]], ["5"],
+        ["Say the table of two, up to eight.", "दो का पहाड़ा बोलो, आठ तक।"], { friend: "🧮", goal: said(2, 4, 6, 8) }),
+      fill(["secret = 7", "guess = ?", "if guess == secret:", '    print("🎉")', "elif guess < secret:", '    print("more")', "else:", '    print("less")'],
+        [nums(5, 7, 9)], ["7"],
+        ["Guess the secret number!", "छिपा हुआ नंबर बूझो!"], { friend: "🤫", goal: said("🎉") }),
+      fill(["secret = 7", "guess = 7", "if guess == secret:", '    print("🎉")', "? guess < secret:", '    print("more")', "else:", '    print("less")'],
+        [[c("if", "❓"), c("elif", "🔗")]], ["elif"],
+        ["Only the party, please. Pick the right word.", "सिर्फ़ पार्टी चाहिए। सही शब्द चुनो।"], { friend: "🥳", goal: said("🎉") }),
+      fill(["import random", "dice = random.?(1, 6)", "print(dice)"], [[c("choice", "🎯"), c("randint", "🎲")]], ["randint"],
+        ["Roll the dice! Pick the magic word.", "पासा फेंको! जादुई शब्द चुनो।"], { friend: "🎲", goal: { saidAny: true } }),
+      fill(['name = input("Your name: ")', 'print("Hello " + ?)'], [[c('"name"', "🔤"), c("name", "📦")]], ["name"],
+        ["Make me say hello to YOU.", "मुझसे तुम्हें हेलो बुलवाओ।"], { friend: "🧒", goal: { echo: "Hello " }, asks: { sample: "Asha" } }),
+      fill(["secret = 3", 'guess = int(input("Guess 1 to 5: "))', "if guess ? secret:", '    print("🎉")', "else:", '    print("again")'],
+        [[c("!="), c("==")]], ["=="],
+        ["Finish the guessing game. Then play it!", "अंदाज़े वाला गेम पूरा करो। फिर खेलो!"], {
+          friend: "🕵️", goal: { guess: 3 }, asks: { sample: "3", options: ["1", "2", "3", "4", "5"] } }),
+      fill(['friends = ["🐶", "🐱", "🐰"]', "def party(name):", '    print("yay " + name)', "    jump()", "", "for friend in ?:", "    party(?)"],
+        [[str("friends", "🔤"), c("friends", "👫")], [str("friend", "🔤"), c("friend", "🙋")]], ["friends", "friend"],
+        ["Throw a party for every friend!", "हर दोस्त के लिए पार्टी करो!"], {
+          friend: "🎂", goal: { ...said("yay 🐶", "yay 🐱", "yay 🐰"), ...did("jump", "jump", "jump") },
+          note: ["You can make games now. You are a SUPER CODER!", "अब तुम गेम बना सकते हो। तुम सुपर कोडर हो!"] }),
+    ],
+  },
+];

@@ -27,35 +27,72 @@ export function codeLines(level, answer) {
     return [...(level.prelude || []), ...answer.filter(Boolean).map((id) => PIECES[id].code)];
   }
   if (level.mode === "type") return [...answer];
+  // fix mode: the answer is [which line, what to put there]
+  if (level.mode === "fix") return level.code.map((line, i) => (answer[0] === i && answer[1] !== null ? answer[1] : line));
   let hole = 0;
   return level.code.map((line) => line.replace(/\?/g, () => answer[hole++] ?? "?"));
 }
 
-export const holeCount = (level) => (level.code ? level.code.join("\n").split("?").length - 1 : 0);
+export const holeCount = (level) => (level.mode === "fill" ? level.code.join("\n").split("?").length - 1 : 0);
 
 /** Names the child's code puts in a box at the left edge: `toy = ...`. */
 export const boxNames = (code) => [...new Set([...code.matchAll(/^([A-Za-z_]\w*)\s*=(?!=)/gm)].map((m) => m[1]))];
 
-const show = (value) => (Array.isArray(value) ? value.map(String) : String(value));
+// what a box holds: text, a train (list) or pairs (dictionary)
+const show = (value) => (Array.isArray(value) ? value.map(String)
+  : value?.m instanceof Map ? { pairs: [...value.m.values()].map(([k, v]) => [String(k), String(v)]) }
+    : String(value));
+
+const ERRORS = { NameError: "spell", SyntaxError: "syntax", IndentationError: "syntax", IndexError: "index", KeyError: "key" };
 
 /**
- * Run `code` for a level.
- * Returns { events, win, reason, at, got, error }.
- * Events: move, bump, take, act, say, box. Each one has the line of code that caused it.
- * reason: "" | "bump" | "water" | "short" | "wrong" | "quotes" | "error"
+ * The picture a program draws, as a set of dots along its lines, so that two programs that draw
+ * the same shape in a different order count as the same picture.
  */
-export async function play(level, code) {
+export function inkOf(strokes) {
+  const ink = new Set();
+  const put = (x, y, c) => ink.add(`${Math.round(x / 4)},${Math.round(y / 4)},${c}`);
+  for (const s of strokes) {
+    if (s.op === "line") {
+      const length = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+      const n = Math.max(1, Math.round(length / 10));
+      for (let i = 0; i <= n; i++) put(s.x1 + ((s.x2 - s.x1) * i) / n, s.y1 + ((s.y2 - s.y1) * i) / n, s.c);
+    } else if (s.op === "circle" || s.op === "dot") {
+      put(s.x, s.y, `${s.c}${s.op}${Math.round(s.r)}`);
+    }
+  }
+  return ink;
+}
+
+const sameInk = (a, b) => a.size === b.size && [...a].every((key) => b.has(key));
+
+/** The picture a drawing level asks for: what its answer draws. */
+export async function picture(level) {
+  const strokes = [];
+  await runProgram(codeLines(level, level.solution).join("\n"), { maxSteps: 4000, onDraw: (s) => strokes.push(s) });
+  return strokes;
+}
+
+/**
+ * Run `code` for a level. `answers` are what the child typed for input().
+ * Returns { events, win, reason, at, got, said, acts, strokes, error }.
+ * Events: move, bump, take, act, say, ask, box, draw. Each one has the line of code that caused it.
+ * reason: "" | "bump" | "water" | "short" | "wrong" | "shape" | "quotes" | "spell" | "syntax" | "index" | "key" | "error"
+ */
+export async function play(level, code, answers = []) {
   const grid = level.map ? parseMap(level.map) : null;
   const names = boxNames(code);
   const shown = new Map();
   const events = [];
   const at = grid ? { ...grid.start } : { x: 0, y: 0 };
   const got = new Set();
-  const said = [], acts = [];
-  let line = 0, stopped = "";
+  const said = [], acts = [], strokes = [], typed = [];
+  const queue = [...answers];
+  const drawing = level.stage === "draw" || level.stage === "studio";
+  let line = 0, stopped = "", prompting = null;
 
   const there = () => !grid || (grid.friend ? at.x === grid.friend.x && at.y === grid.friend.y : got.size === grid.items.size);
-  const push = (event) => { if (!stopped && events.length < 200) events.push({ line, ...event }); };
+  const push = (event) => { if (!stopped && events.length < (drawing ? 3200 : 200)) events.push({ line, ...event }); };
 
   const boxes = (now, vars) => {
     for (const name of names) {
@@ -70,21 +107,23 @@ export async function play(level, code) {
   };
 
   const builtins = {};
-  for (const [name, [dx, dy]] of Object.entries(DIRS)) {
-    builtins[name] = () => {
-      if (!grid || stopped) return null;
-      const x = at.x + dx, y = at.y + dy, key = `${x},${y}`;
-      const off = x < 0 || y < 0 || x >= grid.w || y >= grid.h || grid.rocks.has(key);
-      if (off || grid.water.has(key)) {
-        push({ k: "bump", dir: name, x, y, water: grid.water.has(key) });
-        stopped = grid.water.has(key) ? "water" : "bump";
+  if (!drawing) {
+    for (const [name, [dx, dy]] of Object.entries(DIRS)) {
+      builtins[name] = () => {
+        if (!grid || stopped) return null;
+        const x = at.x + dx, y = at.y + dy, key = `${x},${y}`;
+        const off = x < 0 || y < 0 || x >= grid.w || y >= grid.h || grid.rocks.has(key);
+        if (off || grid.water.has(key)) {
+          push({ k: "bump", dir: name, x, y, water: grid.water.has(key) });
+          stopped = grid.water.has(key) ? "water" : "bump";
+          return null;
+        }
+        at.x = x; at.y = y;
+        push({ k: "move", dir: name, x, y });
+        if (grid.items.has(key) && !got.has(key)) { got.add(key); push({ k: "take", x, y }); }
         return null;
-      }
-      at.x = x; at.y = y;
-      push({ k: "move", dir: name, x, y });
-      if (grid.items.has(key) && !got.has(key)) { got.add(key); push({ k: "take", x, y }); }
-      return null;
-    };
+      };
+    }
   }
   for (const name of ACTS) {
     builtins[name] = () => {
@@ -95,31 +134,47 @@ export async function play(level, code) {
   }
 
   const result = await runProgram(code, {
-    maxSteps: 4000,
+    maxSteps: drawing ? 20000 : 4000,
     builtins,
     onStep: (next, vars) => { boxes(line, vars); line = next || line; },
+    onDraw: (cmd) => { strokes.push(cmd); if (drawing) push({ k: "draw", cmd }); },
     onOutput: (text) => {
       const words = text.replace(/\n$/, "");
+      // input() writes its question first: that is a question, not something the program says
+      if (prompting === null && !text.endsWith("\n")) { prompting = words; return; }
       if (stopped || !words) return;
       push({ k: "say", text: words });
       if (there()) said.push(words);
     },
+    onInput: async () => {
+      const answer = queue.length ? queue.shift() : null;
+      if (answer !== null) { typed.push(answer); push({ k: "ask", text: prompting || "?", answer }); }
+      prompting = null;
+      return answer;
+    },
   });
 
   let reason = "";
-  if (result.status === "error" && result.error?.type === "NameError" && level.mode !== "type") reason = "quotes";
-  else if (result.status !== "ok") reason = "error";
+  if (result.status === "error") {
+    const kind = result.error?.type;
+    if (level.mode === "fix" || level.stage === "studio") reason = ERRORS[kind] || "error";
+    else reason = kind === "NameError" && level.mode !== "type" ? "quotes" : "error";
+  } else if (result.status !== "ok") reason = "error";
   else if (stopped) reason = stopped;
   else if (grid && ((grid.friend && !there()) || got.size < grid.items.size)) reason = "short";
-  else if (!goalMet(level, said, acts)) reason = "wrong";
-  return { events, win: !reason && !level.free, reason, at, got, said, acts, error: result.error };
+  else if (level.goal?.draw) { if (!strokes.length || !sameInk(inkOf(strokes), inkOf(await picture(level)))) reason = "shape"; }
+  else if (!goalMet(level, said, acts, typed)) reason = "wrong";
+  return { events, win: !reason && !level.free, reason, status: result.status, at, got, said, acts, strokes, error: result.error };
 }
 
-function goalMet(level, said, acts) {
+function goalMet(level, said, acts, typed) {
   const goal = level.goal || {};
   const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
   if (goal.saidAny && said.length !== 1) return false;
   if (goal.said && !same(said, goal.said)) return false;
+  // input() games: what should be said depends on what the child typed
+  if (goal.echo && !(typed.length && same(said, [goal.echo + typed[0]]))) return false;
+  if (goal.guess && !(typed.length && same(said, [Number(typed[0]) === goal.guess ? "🎉" : "again"]))) return false;
   // Tapping is live: what matters is what was tapped last, in order.
   if (goal.did && !same(level.mode === "tap" ? acts.slice(-goal.did.length) : acts, goal.did)) return false;
   return true;

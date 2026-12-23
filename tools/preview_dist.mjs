@@ -14,7 +14,7 @@ const port = Number(process.argv[2]) || 8766;
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp",
-  ".woff2": "font/woff2", ".wasm": "application/wasm", ".zip": "application/zip", ".txt": "text/plain; charset=utf-8",
+  ".woff2": "font/woff2", ".wasm": "application/wasm", ".png": "image/png", ".webmanifest": "application/manifest+json", ".zip": "application/zip", ".txt": "text/plain; charset=utf-8",
 };
 const headers = Object.fromEntries((config.headers || []).flatMap((rule) => rule.headers.map((h) => [h.key, h.value])));
 

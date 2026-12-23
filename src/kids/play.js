@@ -6,8 +6,8 @@ import { confetti } from "../lib/fx.js";
 import { sfx } from "../lib/sound.js";
 import { me } from "../lib/store.js";
 import { LEVELS, PIECES, PLAYGROUND, STICKERS, WORLDS, levelById } from "./levels.js";
-import { cardSeen, finish, sawCard, starsOf } from "./progress.js";
-import { codeLines, holeCount, play } from "./run.js";
+import { cardSeen, finish, sawCard, solved, starsOf } from "./progress.js";
+import { codeLines, holeCount, inkOf, picture, play } from "./run.js";
 import { makeStage } from "./stage.js";
 import { L, PRAISE, w } from "./text.js";
 import { hush, say } from "./voice.js";
@@ -28,6 +28,8 @@ export function paint(text) {
 const button = (cls, onclick, label, ...kids) => h("button", { class: cls, type: "button", onclick, "aria-label": label }, ...kids);
 
 export function openLevel(id) { return new LevelScreen(id ? levelById(id) : PLAYGROUND); }
+/** A level made on the spot (the puzzle gym). */
+export function openPuzzle(level) { return new LevelScreen(level); }
 
 class LevelScreen {
   constructor(level) {
@@ -37,6 +39,7 @@ class LevelScreen {
     this.helped = false;
     this.fails = 0;
     this.guide = !!level.hand;
+    this.art = level.stage === "draw" ? picture(level) : null; // the picture to copy
     this.build();
     this.fresh();
     listening?.abort();
@@ -52,17 +55,20 @@ class LevelScreen {
   build() {
     const { level, world } = this;
     this.stage = makeStage(level, world);
+    const stage = this.stage;
+    this.art?.then((strokes) => stage.guide(strokes));
     this.say = h("p", { class: "k-ask-text", role: "status" });
     this.code = h("div", { class: "k-code", dir: "ltr" });
     this.tray = h("div", { class: `k-tray ${level.mode === "type" ? "keys" : ""}`, dir: "ltr" });
     this.goButton = level.mode === "tap" ? null : button("k-go", () => this.run(), w("go"), icon("play"), h("span", { text: w("go") }));
     this.againButton = button("k-round", () => this.again(), w("again"), icon("refresh"));
+    const title = level.practice ? `🧩 ${w("puzzle", level.number)}` : level.id ? `${world.icon} ${w("level", level.id)}` : `🎪 ${w("playground")}`;
     const dots = level.id ? h("div", { class: "k-dots", "aria-hidden": "true" },
       LEVELS.slice(level.world * 10, level.world * 10 + 10).map((l) => h("i", { class: l.id === level.id ? "here" : starsOf(l.id) ? "done" : "" }))) : h("div");
     this.root = h("div", { class: "kid k-play", style: `--sky:${world.sky};--ground:${world.ground}` },
       h("header", { class: "k-bar" },
         button("k-round", () => this.leave(() => app.kidMap(level.world)), w("map"), h("span", { class: "k-emoji", text: "🗺️" })),
-        h("div", { class: "k-where" }, h("b", { text: level.id ? `${world.icon} ${w("level", level.id)}` : `🎪 ${w("playground")}` }), dots),
+        h("div", { class: "k-where" }, h("b", { text: title }), dots),
         level.free ? h("span", { class: "k-space" }) : button("k-round", () => this.help(), w("help"), h("span", { class: "k-emoji", text: "💡" }))),
       h("div", { class: "k-ask" },
         h("img", { src: "assets/pip.webp", alt: "" }),
@@ -74,8 +80,10 @@ class LevelScreen {
     document.getElementById("app").replaceChildren(this.root);
   }
 
+  get task() { return L(this.level.say).replace("{n}", this.level.n); }
+
   ask(aloud) {
-    this.say.textContent = L(this.level.say);
+    this.say.textContent = this.task;
     this.say.classList.remove("oops");
     if (aloud) say(this.say.textContent);
   }
@@ -90,10 +98,12 @@ class LevelScreen {
     this.done = 0;          // tap mode: how many taps Pip has carried out
     this.seen = 0;          // tap mode: how many events have been shown
     this.typed = "";
-    this.active = 0;        // fill mode: the hole the tray is for
+    this.badLine = 0;       // the line a mistake was found on
+    this.active = level.mode === "fix" ? -1 : 0; // the hole (or wrong line) the tray is for
     this.answer = level.mode === "tap" ? []
       : level.mode === "plan" ? (level.bug ? [...level.bug] : Array(level.slots).fill(null))
-        : level.mode === "fill" ? Array(holeCount(level)).fill(null) : [];
+        : level.mode === "fill" ? Array(holeCount(level)).fill(null)
+          : level.mode === "fix" ? [null, null] : [];
     this.stage.reset();
     this.render();
   }
@@ -110,6 +120,7 @@ class LevelScreen {
   get ready() {
     if (this.level.mode === "plan") return this.answer.some(Boolean);
     if (this.level.mode === "fill") return this.answer.every((x) => x !== null);
+    if (this.level.mode === "fix") return true; // running the broken code is how you find the bug
     return this.typed === this.target;
   }
 
@@ -128,7 +139,8 @@ class LevelScreen {
     this.renderTray();
     if (this.goButton) {
       this.goButton.disabled = this.busy || !this.ready;
-      this.goButton.classList.toggle("ready", !this.busy && (this.level.mode === "plan" ? this.answer.every(Boolean) : this.ready));
+      const complete = this.level.mode === "plan" ? this.answer.every(Boolean) : this.level.mode === "fix" ? this.answer[1] !== null : this.ready;
+      this.goButton.classList.toggle("ready", !this.busy && complete);
     }
     if (this.guide && !this.busy && !this.won) this.point();
   }
@@ -174,6 +186,13 @@ class LevelScreen {
         });
         this.lineEls.push(this.row(nodes.length ? nodes : " "));
       }
+    } else if (level.mode === "fix") {
+      codeLines(level, answer).forEach((text, i) => {
+        const line = button(`k-line${this.active === i ? " picked" : ""}${answer[0] === i ? " swapped" : ""}`,
+          () => this.tapLine(i), `${i + 1}: ${text}`, h("span", {}, paint(text || " ")));
+        this.planLines[i] = line;
+        this.lineEls.push(this.row(line));
+      });
     } else {
       const typed = this.typed.split("\n");
       this.target.split("\n").forEach((line, i) => {
@@ -185,6 +204,7 @@ class LevelScreen {
     }
     this.code.replaceChildren(h("div", { class: "k-code-title" }, h("span", { text: "🐍" }), h("span", { text: w("python") })), this.list);
     this.code.classList.toggle("long", this.list.childElementCount > 5);
+    this.lineEls[this.badLine - 1]?.classList.add("bad");
     // keep the line the child is working on in sight
     const here = level.mode === "tap" ? this.list.lastElementChild
       : this.holes[this.active]?.closest("li") || this.list.querySelector(".k-caret")?.closest("li");
@@ -221,6 +241,13 @@ class LevelScreen {
       pieces = choices.map((x) => this.piece(x.code, [
         x.icon ? h("span", { class: `k-face${/^●+$/.test(x.icon) ? " dots" : ""}`, text: x.icon }) : null,
         h("code", {}, paint(x.code))], () => this.tapChoice(x.code), x.code));
+    } else if (level.mode === "fix") {
+      // a line that starts four spaces in (inside a loop) wears an arrow, or the two would look alike
+      pieces = level.choices.map((x) => {
+        const el = this.piece(x.code, [h("code", {}, x.code.startsWith("    ") ? "⇥ " : null, paint(x.code.trim()))], () => this.tapFix(x.code), x.code);
+        el.classList.add("line");
+        return el;
+      });
     } else {
       const needed = new Set(this.target.replace(/\n */g, ""));
       // a few spare letters on the short words, so there is something to look for
@@ -279,6 +306,33 @@ class LevelScreen {
     this.render();
   }
 
+  tapLine(i) {
+    if (this.busy || this.won) return;
+    sfx.click();
+    this.active = i;
+    if (this.answer[0] !== i) this.answer = [null, null];
+    this.badLine = 0;
+    this.stage.reset();
+    this.ask(false);
+    this.render();
+  }
+
+  tapFix(code) {
+    if (this.busy || this.won) return;
+    if (this.active < 0) {
+      sfx.oops();
+      this.say.textContent = w("pickLine");
+      say(this.say.textContent);
+      return;
+    }
+    sfx.click();
+    this.answer = [this.active, code];
+    this.badLine = 0;
+    this.stage.reset();
+    this.ask(false);
+    this.render();
+  }
+
   tapHole(n) {
     if (this.busy || this.won) return;
     sfx.click();
@@ -328,6 +382,7 @@ class LevelScreen {
     while (this.done < this.answer.length && !this.won && this.stage === stage && this.alive) {
       const upto = this.answer.slice(0, this.done + 1);
       const result = await play(this.level, codeLines(this.level, upto).join("\n"));
+      const goal = this.art ? inkOf(await this.art) : null;
       if (this.stage !== stage || !this.alive) return;
       const bumped = result.reason === "bump" || result.reason === "water";
       for (const event of result.events.slice(this.seen)) {
@@ -343,6 +398,8 @@ class LevelScreen {
       this.done += 1;
       this.seen = result.events.length;
       if (result.win) { this.busy = false; return this.win(); }
+      // a line drawn where the picture has none: say so now, not after ten more taps
+      if (goal && [...inkOf(result.strokes)].some((dot) => !goal.has(dot))) { this.fail("shape", false); break; }
     }
     if (this.stage !== stage) return; // "Start again" was pressed: the new screen looks after itself
     this.busy = false;
@@ -352,29 +409,59 @@ class LevelScreen {
   async run() {
     if (this.busy || this.won || !this.ready) return;
     this.busy = true;
+    this.badLine = 0;
     hush();
     sfx.run();
     this.ask(false);
     this.stage.reset();
     this.render();
     const stage = this.stage;
-    const result = await play(this.level, this.lines().join("\n"));
+    const answers = [];
+    if (this.level.asks) {
+      answers.push(await this.askCard());
+      if (this.stage !== stage || !this.alive) return;
+    }
+    const result = await play(this.level, this.lines().join("\n"), answers);
     await wait(200);
+    const pace = Math.max(8, Math.min(220, 2600 / (result.events.length || 1)));
     for (const event of result.events) {
       if (this.stage !== stage || !this.alive) return;
       this.highlight(event.line);
-      await stage.apply(event);
+      await stage.apply(event, event.k === "draw" ? pace : undefined);
     }
     if (this.stage !== stage || !this.alive) return;
     this.highlight(0);
     if (result.win) { this.busy = false; return this.win(); }
+    this.badLine = result.error?.line || 0;
     this.fail(result.reason, true);
+    this.render();
     await wait(900);
     if (this.stage !== stage || !this.alive) return;
     this.busy = false;
-    stage.reset();
+    if (!this.art) stage.reset(); // a wrong drawing stays, to compare with the faint one
     if (this.level.mode === "type") this.typed = "";
     this.render();
+  }
+
+  /** input(): the program's question, and the child's answer to it. */
+  askCard() {
+    const question = /input\("([^"]*)"\)/.exec(this.lines().join("\n"))?.[1] || "?";
+    return new Promise((resolve) => {
+      const done = (value) => { sfx.pop(); shade.remove(); resolve(value); };
+      const { options } = this.level.asks;
+      const field = options ? null : h("input", { class: "k-name", maxlength: "20", autocomplete: "off", "aria-label": w("yourAnswer"), placeholder: w("yourAnswer"), dir: "auto" });
+      const submit = () => { const value = field.value.trim(); if (value) done(value); else field.focus(); };
+      field?.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+      const shade = this.over(
+        h("div", { class: "k-big", text: "💬" }),
+        h("h2", { dir: "ltr", text: question }),
+        field,
+        h("div", { class: "k-row" }, options
+          ? options.map((o) => button("k-chip big", () => done(o), o, h("span", { text: o })))
+          : button("k-go ready", submit, w("ok"), h("span", { text: w("ok") }))));
+      field?.focus();
+      say(question);
+    });
   }
 
   /** Nothing is ever lost: say what happened, and after two tries show the way. */
@@ -393,7 +480,7 @@ class LevelScreen {
     sfx.click();
     this.helped = true;
     this.guide = true;
-    say(L(this.level.say));
+    say(this.task);
     if (!this.busy) this.render();
   }
 
@@ -407,6 +494,10 @@ class LevelScreen {
     } else if (level.mode === "plan") {
       const i = level.solution.findIndex((id, n) => answer[n] !== id);
       target = i < 0 ? this.goButton : answer[i] ? this.planLines[i] : this.pieceEls.get(level.solution[i]);
+    } else if (level.mode === "fix") {
+      const [wrong, right] = level.solution;
+      if (answer[0] === wrong && answer[1] === right) target = this.goButton;
+      else target = this.active === wrong ? this.pieceEls.get(right) : this.planLines[wrong];
     } else if (level.mode === "fill") {
       const i = level.solution.findIndex((code, n) => answer[n] !== code);
       if (i < 0 || (level.many && this.ready)) target = this.goButton;
@@ -447,7 +538,8 @@ class LevelScreen {
     this.won = true;
     this.render();
     const stars = this.fails || this.helped ? 2 : 3;
-    const first = finish(level.id, stars);
+    const first = level.practice ? false : finish(level.id, stars);
+    if (level.practice) solved();
     sfx.win();
     confetti();
     this.stage.cheer();
@@ -455,15 +547,18 @@ class LevelScreen {
     await wait(650);
     if (!this.alive) return;
 
-    const praise = L(PRAISE[level.id % PRAISE.length]);
+    const praise = L(PRAISE[(level.id || level.number) % PRAISE.length]);
     const last = level.id === LEVELS.length;
-    const worldDone = level.spot === 9;
+    const worldDone = !level.practice && level.spot === 9;
+    // a certificate for the first hundred (coder), and another at the very end (super coder)
+    const diploma = level.id === 100 || last;
     const note = level.note ? L(level.note) : "";
-    const next = last ? () => app.kidMap(level.world) : () => app.level(level.id + 1);
+    const next = level.practice ? () => app.gym() : last ? () => app.kidMap(level.world) : () => app.level(level.id + 1);
+    const onward = w(level.practice ? "nextPuzzle" : last ? "map" : worldDone ? "nextWorld" : "next");
     this.over(
       h("div", { class: "k-stars", "aria-label": `${stars} / 3` }, [1, 2, 3].map((n) => h("span", { class: n <= stars ? "" : "off", text: "⭐" }))),
-      last ? this.certificate() : [
-        h("div", { class: "k-sticker", text: STICKERS[level.id - 1] }),
+      diploma ? this.certificate() : [
+        level.practice ? null : h("div", { class: "k-sticker", text: STICKERS[level.id - 1] }),
         first ? h("small", { text: w("newSticker") }) : null,
         h("h2", { text: worldDone ? `🏆 ${w("done", L(world.name))}` : praise }),
       ],
@@ -471,15 +566,15 @@ class LevelScreen {
       worldDone && !last ? h("p", { class: "k-coming", text: `${WORLDS[level.world + 1].icon} ${L(WORLDS[level.world + 1].name)}` }) : null,
       h("div", { class: "k-actions" },
         button("k-round", () => this.again(), w("replay"), icon("refresh")),
-        button("k-go ready", () => this.leave(next), w(last ? "map" : worldDone ? "nextWorld" : "next"),
-          h("span", { text: w(last ? "map" : worldDone ? "nextWorld" : "next") }), icon("next"))));
+        button("k-go ready", () => this.leave(next), onward, h("span", { text: onward }), icon("next"))));
     say([praise, note].filter(Boolean).join(" "));
   }
 
   certificate() {
     const name = h("input", { class: "k-name", value: me.name, maxlength: "30", placeholder: w("certName"), "aria-label": w("certName"), dir: "auto" });
     name.addEventListener("input", () => { me.name = name.value; });
-    return h("div", { class: "k-cert" }, h("div", { class: "k-big", text: "🎓" }), h("h2", { text: w("cert") }), name,
-      h("p", { text: w("certText") }), button("k-round wide", () => window.print(), w("certPrint"), h("span", { text: `🖨️ ${w("certPrint")}` })));
+    const { id } = this.level;
+    return h("div", { class: "k-cert" }, h("div", { class: "k-big", text: id === 100 ? "🎓" : "🏆" }), h("h2", { text: w(id === 100 ? "cert" : "superCert") }), name,
+      h("p", { text: w("certText", id) }), button("k-round wide", () => window.print(), w("certPrint"), h("span", { text: `🖨️ ${w("certPrint")}` })));
   }
 }

@@ -19,6 +19,10 @@ export function finish(id, stars) {
   return first;
 }
 
+/** Puzzles solved in the gym. */
+export const solvedCount = () => me.kid.gym || 0;
+export function solved() { me.kid.gym = solvedCount() + 1; addLevelToday(); }
+
 export const cardSeen = (world) => me.kid.cards.includes(world);
 export function sawCard(world) {
   if (!cardSeen(world)) { me.kid.cards.push(world); save(); }
@@ -27,5 +31,7 @@ export function sawCard(world) {
 export function eraseKid() {
   me.kid.stars = {};
   me.kid.cards = [];
+  me.kid.gym = 0;
+  me.kid.studio = "";
   save();
 }

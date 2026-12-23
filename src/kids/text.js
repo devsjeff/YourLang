@@ -1,10 +1,51 @@
-// The words of the kids' game that are not part of a level. English and Hindi, side by side.
+// The words of the kids' game that are not part of a level. English and Hindi sit side by side here
+// and in the levels; the other languages are in ./lang, keyed by the English sentence.
 // (Python itself stays Python: that is what the child is learning.)
-import { getLang } from "../lib/strings.js";
 
-export const kidLang = () => (getLang() === "hi" ? "hi" : "en");
-/** Pick from an [English, Hindi] pair. */
-export const L = (pair) => pair[kidLang() === "hi" ? 1 : 0];
+export const KID_LANGS = [
+  { code: "en", name: "English", voice: "en-US" },
+  { code: "hi", name: "हिन्दी", voice: "hi-IN" },
+  { code: "bn", name: "বাংলা", voice: "bn-IN" },
+  { code: "mr", name: "मराठी", voice: "mr-IN" },
+  { code: "ta", name: "தமிழ்", voice: "ta-IN" },
+  { code: "te", name: "తెలుగు", voice: "te-IN" },
+  { code: "es", name: "Español", voice: "es-ES" },
+];
+const known = (code) => KID_LANGS.some((l) => l.code === code);
+
+let lang = "en";
+let table = null;
+let asked = 0;
+
+export const kidLang = () => lang;
+/** The sentence for an [English, Hindi] pair, in the child's language; English if it has none. */
+export const L = (pair) => (lang === "hi" ? pair[1] : table?.[pair[0]] ?? pair[0]);
+
+/** What was chosen before, or else the first language the device asks for that the game speaks. */
+export function startLang(chosen, wanted = globalThis.navigator?.languages || []) {
+  return chosen.find(known) || wanted.map((tag) => tag.toLowerCase().split("-")[0]).find(known) || "en";
+}
+
+/** Mark the page with the child's language, for fonts and screen readers. */
+export function markLang() {
+  if (typeof document === "undefined") return;
+  document.documentElement.lang = lang;
+  document.documentElement.dir = "ltr";
+}
+
+/** Switch language. A language's sentences are loaded only when somebody wants them. */
+export async function setKidLang(code) {
+  const next = known(code) ? code : "en";
+  const mine = ++asked;
+  let words = null;
+  if (next !== "en" && next !== "hi") {
+    try { words = (await import(`./lang/${next}.js`)).default; }
+    catch { return; } // offline and never loaded: keep the language we have
+  }
+  if (mine !== asked) return; // a later choice won
+  lang = next; table = words;
+  markLang();
+}
 
 export const WORDS = {
   hello: ["Hi! I am Pip!", "नमस्ते! मैं पिप हूँ!"],
@@ -38,10 +79,11 @@ export const WORDS = {
   locked: ["Finish the level before this one first.", "पहले इससे पिछला लेवल पूरा करो।"],
   done: ["{n} is done!", "{n} पूरा हुआ!"],
   cert: ["You are a coder!", "तुम कोडर हो!"],
-  certText: ["finished all 100 levels and wrote real Python.", "सारे 100 लेवल पूरे किए और असली पाइथन लिखा।"],
+  certText: ["finished {n} levels and wrote real Python.", "ने {n} लेवल पूरे किए और असली पाइथन लिखा।"],
+  superCert: ["You are a SUPER CODER!", "तुम सुपर कोडर हो!"],
   certName: ["Child's name", "बच्चे का नाम"],
   certPrint: ["Print", "प्रिंट करो"],
-  progress: ["{n} of 100 levels", "100 में से {n} लेवल"],
+  progress: ["Levels finished: {n}", "पूरे हुए लेवल: {n}"],
   learning: ["What your child is learning", "आपका बच्चा क्या सीख रहा है"],
   tip: ["Sit beside your child and let them press. Ask: what do you think Pip will do?", "बच्चे के पास बैठें और उसे खुद दबाने दें। पूछें: तुम्हें क्या लगता है, पिप क्या करेगा?"],
   voice: ["Pip reads aloud", "पिप पढ़कर सुनाए"],
@@ -53,6 +95,37 @@ export const WORDS = {
   no: ["No, keep", "नहीं, रहने दो"],
   older: ["For bigger kids: own words and typing Python", "बड़े बच्चों के लिए: अपने शब्द और पाइथन लिखना"],
   classroom: ["Python classroom (ages 10+)", "पाइथन क्लासरूम (10+ साल)"],
+  shape: ["Not the same picture yet. Try again!", "चित्र अभी वैसा नहीं बना। फिर कोशिश करो!"],
+  spell: ["I do not know that word. Check spelling and quotes!", "ये शब्द मुझे नहीं पता। स्पेलिंग और निशान जाँचो!"],
+  syntax: ["A mark is missing or extra. Look at the red line!", "कोई निशान कम या ज़्यादा है। लाल लाइन देखो!"],
+  index: ["There is no wagon with that number!", "इस नंबर का कोई डिब्बा नहीं है!"],
+  key: ["That name is not in the dictionary!", "ये नाम डिक्शनरी में नहीं है!"],
+  emptyLoop: ["Put something inside the repeat.", "दोहराव के अंदर कुछ रखो।"],
+  tooLong: ["That runs forever! Check your loop.", "ये कभी रुकेगा ही नहीं! लूप जाँचो।"],
+  pickLine: ["First tap the wrong line.", "पहले गलत लाइन दबाओ।"],
+  yourAnswer: ["Your answer", "तुम्हारा जवाब"],
+  ok: ["OK", "ठीक है"],
+  extra: ["More coding", "और कोडिंग"],
+  gym: ["Puzzle Gym", "पहेली अखाड़ा"],
+  gymSub: ["New coding puzzles, forever", "हमेशा नई कोडिंग पहेलियाँ"],
+  puzzle: ["Puzzle {n}", "पहेली {n}"],
+  nextPuzzle: ["Next puzzle", "अगली पहेली"],
+  studio: ["Code Studio", "कोड स्टूडियो"],
+  studioSub: ["Write your own code", "अपना कोड खुद लिखो"],
+  undo: ["Undo", "एक कदम वापस"],
+  clear: ["Clear", "सब साफ़"],
+  endRepeat: ["End repeat", "दोहराव खत्म"],
+  typeIt: ["Type it myself", "खुद टाइप करूँगा"],
+  useBlocks: ["Use buttons", "बटन से लिखूँगा"],
+  ideas: ["Try an idea", "कोई नमूना आज़माओ"],
+  square: ["Square", "चौकोर"],
+  star: ["Star", "तारा"],
+  flower: ["Flower", "फूल"],
+  rangoli: ["Rangoli", "रंगोली"],
+  spiral: ["Spiral", "घुमावदार"],
+  studioEmpty: ["Tap a button to write code", "कोड लिखने के लिए बटन दबाओ"],
+  language: ["Language", "भाषा"],
+  noVoice: ["This device cannot speak this language yet.", "यह डिवाइस अभी यह भाषा नहीं बोल सकता।"],
 };
 
 export const PRAISE = [["Yay!", "वाह!"], ["Great job!", "बहुत बढ़िया!"], ["You did it!", "तुमने कर दिखाया!"], ["Super!", "शाबाश!"], ["Wow!", "अरे वाह!"]];

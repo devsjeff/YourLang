@@ -3,24 +3,33 @@ import { app } from "../app.js";
 import { parentGate } from "../game/sheets.js";
 import { h, icon, toast } from "../lib/dom.js";
 import { configureSound, sfx } from "../lib/sound.js";
-import { getLang, setLang } from "../lib/strings.js";
+import { LANGS, setLang } from "../lib/strings.js";
 import { me, save } from "../lib/store.js";
 import { LEVELS, STICKERS, WORLDS } from "./levels.js";
-import { doneCount, eraseKid, nextId, starCount, starsOf, unlocked } from "./progress.js";
-import { L, w } from "./text.js";
-import { hush, say } from "./voice.js";
+import { doneCount, eraseKid, nextId, solvedCount, starCount, starsOf, unlocked } from "./progress.js";
+import { KID_LANGS, L, kidLang, markLang, setKidLang, w } from "./text.js";
+import { canSpeak, hush, say } from "./voice.js";
 
 const root = () => document.getElementById("app");
 const button = (cls, onclick, label, ...kids) => h("button", { class: cls, type: "button", onclick, "aria-label": label }, ...kids);
-const mount = (el) => { hush(); root().replaceChildren(el); return el; };
+const mount = (el) => { hush(); markLang(); root().replaceChildren(el); return el; };
 
-/** हिन्दी or English. A child's game needs no longer list. */
+/** Each language written its own way, in the device's own picker. */
 function languages(redraw) {
-  return h("div", { class: "k-lang", role: "group", "aria-label": "Language / भाषा" },
-    [["en", "English"], ["hi", "हिन्दी"]].map(([code, name]) => h("button", {
-      type: "button", lang: code, "aria-pressed": String((getLang() === "hi" ? "hi" : "en") === code),
-      onclick: () => { sfx.click(); me.lang = code; save(); setLang(code); redraw(); },
-    }, name)));
+  const select = h("select", {
+    "aria-label": "Language / भाषा",
+    onchange: async () => {
+      sfx.click();
+      const code = select.value;
+      me.kid.lang = code;
+      me.lang = LANGS.some((l) => l.code === code) ? code : "en"; // the game for bigger kids
+      save();
+      setLang(me.lang);
+      await setKidLang(code);
+      redraw();
+    },
+  }, KID_LANGS.map((l) => h("option", { value: l.code, lang: l.code, selected: l.code === kidLang() }, l.name)));
+  return h("label", { class: "k-lang" }, h("span", { "aria-hidden": "true", text: "🌐" }), select);
 }
 
 const bar = (title, ...right) => h("header", { class: "k-bar" },
@@ -51,6 +60,10 @@ export function welcome() {
     button("k-grown", () => { sfx.click(); app.grownups(); }, w("grownups"), h("span", { text: `👨‍👩‍👧 ${w("grownups")}` }))));
 }
 
+/** A big door on the map to a place with no levels. */
+const card = (kind, open, emoji, title, sub) => button(`k-playground ${kind}`, () => { sfx.pop(); open(); }, title,
+  h("span", { class: "k-world-icon", text: emoji }), h("b", { text: title }), h("span", { text: sub }));
+
 // ---------------------------------------------------------------- the map
 export function kidMap(focus) {
   const next = nextId();
@@ -77,8 +90,11 @@ export function kidMap(focus) {
       h("div", { class: "k-row" },
         button("k-go ready", () => { sfx.pop(); app.level(next); }, w("playLevel", next), icon("play"), h("span", { text: w("playLevel", next) })),
         languages(() => kidMap(focus))),
-      next > 3 || me.kid.all ? button("k-playground", () => { sfx.pop(); app.level(0); }, w("playground"),
-        h("span", { class: "k-world-icon", text: "🎪" }), h("b", { text: w("playground") }), h("span", { text: w("playgroundSub") })) : null,
+      next > 3 || me.kid.all ? [
+        card("play", () => app.level(0), "🎪", w("playground"), w("playgroundSub")),
+        card("gym", () => app.gym(), "🧩", w("gym"), solvedCount() ? `${w("gymSub")} · ✅ ${solvedCount()}` : w("gymSub")),
+        card("studio", () => app.studio(), "🎨", w("studio"), w("studioSub")),
+      ] : null,
       worlds)));
   const here = screen.querySelector(`#world-${focus ?? Math.floor((next - 1) / 10)}`);
   const scroller = screen.querySelector(".k-scroll");
@@ -88,7 +104,7 @@ export function kidMap(focus) {
 // ---------------------------------------------------------------- stickers
 export function stickers() {
   mount(h("div", { class: "kid k-mapscreen" },
-    bar(`🎁 ${doneCount()}/100`, button("k-round", () => { sfx.click(); app.kidMap(); }, w("map"), h("span", { class: "k-emoji", text: "🗺️" }))),
+    bar(`🎁 ${doneCount()}/${LEVELS.length}`, button("k-round", () => { sfx.click(); app.kidMap(); }, w("map"), h("span", { class: "k-emoji", text: "🗺️" }))),
     h("div", { class: "k-scroll" },
       h("div", { class: "k-album" }, STICKERS.map((sticker, i) => {
         const got = starsOf(i + 1) > 0;
@@ -128,7 +144,7 @@ function showGrownups() {
     bar(w("grownups")),
     h("div", { class: "k-scroll" },
       h("div", { class: "k-panel" }, h("h2", { text: w("progress", done) }),
-        h("div", { class: "k-meter" }, h("i", { style: `width:${done}%` })),
+        h("div", { class: "k-meter" }, h("i", { style: `width:${(done * 100) / LEVELS.length}%` })),
         h("p", { text: w("tip") })),
       h("div", { class: "k-panel" }, h("h2", { text: w("learning") }),
         h("ul", { class: "k-learn" }, WORLDS.map((world, i) => {
@@ -137,6 +153,7 @@ function showGrownups() {
         }))),
       h("div", { class: "k-panel" },
         toggle(w("voice"), me.kid.voice !== false, (on) => { me.kid.voice = on; if (!on) hush(); }),
+        canSpeak() ? null : h("p", { class: "k-note", text: w("noVoice") }),
         toggle(w("sound"), me.sound, (on) => { me.sound = on; configureSound({ on }); }),
         toggle(w("openAll"), me.kid.all, (on) => { me.kid.all = on; }),
         languages(showGrownups)),

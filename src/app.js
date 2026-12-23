@@ -4,6 +4,8 @@ export const app = {
   welcome: () => {},          // the first screen: Pip and one big Play button
   kidMap: (world) => {},      // the ten worlds of the 100-level game
   level: (id) => {},          // play a level of it (0 = the playground)
+  gym: () => {},              // a new practice puzzle
+  studio: () => {},           // write your own code
   stickers: () => {},         // the sticker book
   grownups: () => {},         // progress and settings, behind a sum
   home: (tab) => {},          // the older game for bigger kids: show its main tabs

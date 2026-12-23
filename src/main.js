@@ -10,10 +10,14 @@ import { topbar } from "./game/parts.js";
 import { openPlus } from "./game/sheets.js";
 import { Workshop } from "./game/workshop.js";
 import { grownups, kidMap, stickers, welcome } from "./kids/menu.js";
-import { openLevel } from "./kids/play.js";
+import { makePuzzle } from "./kids/gym.js";
+import { openLevel, openPuzzle } from "./kids/play.js";
+import { solvedCount } from "./kids/progress.js";
+import { openStudio } from "./kids/studio.js";
+import { setKidLang, startLang } from "./kids/text.js";
 import { h } from "./lib/dom.js";
 import { configureSound, sfx } from "./lib/sound.js";
-import { guessLang, setLang, t } from "./lib/strings.js";
+import { getLang, guessLang, setLang, t } from "./lib/strings.js";
 import "./lib/strings_game.js";
 import { me, save } from "./lib/store.js";
 
@@ -28,6 +32,7 @@ function applyTheme() {
 function useLang(code) {
   me.lang = code; save();
   setLang(code);
+  if (!me.kid.lang) setKidLang(code);
 }
 
 // ---------------------------------------------------------------- home and the pages behind it
@@ -37,6 +42,7 @@ const PAGES = {
 
 function home(next = tab) {
   tab = next;
+  setLang(getLang()); // the young children's screens may have marked the page as another language
   const scrollY = root.querySelector(".island-game.home, .tabview .scroll")?.scrollTop || 0;
   if (!PAGES[tab]) root.replaceChildren(mapScreen(changeLang));
   else {
@@ -54,6 +60,8 @@ function changeLang(code) { useLang(code); home(); }
 Object.assign(app, {
   welcome, kidMap, stickers, grownups,
   level: openLevel,
+  gym: () => openPuzzle(makePuzzle(solvedCount() + 1)),
+  studio: openStudio,
   home,
   beach: (i) => new BeachLevel(Math.max(0, Math.min(7, i))),
   workshop: () => new Workshop(),
@@ -77,5 +85,7 @@ function openClassroomBookmark() {
 window.addEventListener("hashchange", openClassroomBookmark);
 if (!openClassroomBookmark()) {
   setLang(me.lang || guessLang());
-  welcome();
+  setKidLang(startLang([me.kid.lang, me.lang])).then(welcome);
+  // Play again with no internet. Browsers allow this only on https and on this computer.
+  navigator.serviceWorker?.register("sw.js").catch(() => {});
 }

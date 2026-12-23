@@ -1,5 +1,6 @@
 import { build } from "esbuild";
 import { readFile, writeFile, copyFile, mkdir, readdir, cp } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { loadPyodide } from "pyodide";
 import { samples } from "./course.js";
 
@@ -27,9 +28,29 @@ await copyFile("assets/fonts/LICENSE-jetbrains-mono.txt", "dist/mono-license.txt
 // Keep the CPython classroom and its worker together. The game is the homepage.
 await copyFile("learn/index.html", "dist/classroom.html");
 const game = await readFile("index.html", "utf8");
+const page = game.replace("<body>", '<body data-classroom="/classroom.html">');
+
+// The offline copy: every file the game can ask for, and a version that changes when any of them does.
+// (Licences are not needed to play, and the big icons are only fetched when the game is installed.)
+const offline = ["index.html", "manifest.webmanifest"];
+for (const folder of ["src", "assets"]) {
+  for (const entry of await readdir(folder, { recursive: true, withFileTypes: true })) {
+    const path = (entry.parentPath + "/" + entry.name).replaceAll("\\", "/");
+    if (entry.isFile() && !/\.(txt|png)$/.test(path)) offline.push(path);
+  }
+}
+offline.sort();
+const hash = createHash("sha256");
+for (const path of offline) hash.update(path).update(path === "index.html" ? page : await readFile(path));
+const worker = (await readFile("sw.js", "utf8"))
+  .replace('const VERSION = "dev";', `const VERSION = "${hash.digest("hex").slice(0, 12)}";`)
+  .replace("const FILES = [];", `const FILES = ${JSON.stringify(offline)};`);
+
 for (const dir of ["dist", "dist/play"]) {
   await mkdir(dir, { recursive: true });
-  await writeFile(dir + "/index.html", game.replace("<body>", '<body data-classroom="/classroom.html">'));
+  await writeFile(dir + "/index.html", page);
+  await writeFile(dir + "/sw.js", worker);
+  await copyFile("manifest.webmanifest", dir + "/manifest.webmanifest");
   await cp("src", dir + "/src", { recursive: true });
   await cp("assets", dir + "/assets", { recursive: true });
 }

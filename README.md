@@ -2,13 +2,14 @@
 
 **Play with Pip the parrot and learn Python.** The front page is a game for a child of about five who
 has never heard of coding: one big Play button, Pip speaks every instruction aloud, a pointing hand
-shows where to tap, and there are **100 tiny levels** that start with a single arrow and end with the
-child typing real Python. English and हिन्दी.
+shows where to tap, and there are **150 tiny levels** that start with a single arrow and end with the
+child making small games in real Python. After that come a Puzzle Gym that never runs out and a Code
+Studio for drawing. English, हिन्दी, বাংলা, मराठी, தமிழ், తెలుగు and Español.
 
-It is a **static web app**: plain HTML, CSS and JavaScript modules. No server, no database, no
-account, no build step, and it makes no network requests at all.
+It is a **static web app**: plain HTML, CSS and JavaScript modules. No server, no database and no
+account. It sends nothing anywhere; the only thing it ever asks for is its own files.
 
-## The 100 levels
+## The 150 levels
 
 Every level is real Python, run by the interpreter in `src/engine`. One new idea per world of ten,
 shown once on a picture card before it is used:
@@ -25,26 +26,57 @@ shown once on a picture card before it is used:
 | 71–80 | 🚂 Animal Train | lists, counting from zero, `len`, `append` |
 | 81–90 | 🪄 Magic School | `def`: the child's own words |
 | 91–100 | 🚀 Rocket Sky | typing the code letter by letter, then a certificate |
+| 101–110 | 🪔 Rangoli Art | drawing with `forward` and `turn_right`, loops inside loops |
+| 111–120 | 🐞 Bug Hospital | debugging: find the wrong line and pick the right one |
+| 121–130 | 🏏 Cricket Ground | `while`, comparing, `and` and `or` |
+| 131–140 | 🌍 World Tour | dictionaries |
+| 141–150 | 🎮 Game Maker | parameters, `return`, `elif`, `random`, `input`, and a second certificate |
 
 For a young child:
 
 - **Nothing has to be read.** Instructions and what Pip prints are spoken with the device's own voice.
 - **Nothing is lost.** A wrong try gets a gentle "try again"; after two, the hand shows the next tap.
-- **Something to collect.** Up to three stars and one sticker for every level, and a playground with
-  no task at all.
+- **Something to collect.** Up to three stars and one sticker for every level.
+- **No end.** The **Puzzle Gym** makes new puzzles (paths, loop counts, bugs, variables, times tables)
+  that grow as more are solved. The **Code Studio** draws whatever the child builds from buttons or
+  types. There is also a playground with no task at all.
 - **For grown-ups** (behind a sum): progress, what the child is learning, voice and sound switches,
   open every level, erase progress, and the older game below.
 
-Levels are data in `src/kids/levels.js`; `tests/kids.test.mjs` plays all of them and checks that each
-answer wins and each wrong choice does not.
+### Languages
+
+The 🌐 picker changes everything Pip says. The first visit follows the device's language, and the
+English voice follows its accent (so a phone set to English (India) hears Indian English). Python's own
+words stay in English, because that is what the child is learning.
+
+English and Hindi sit beside each other in the level data. The other languages are one file each in
+`src/kids/lang/`, keyed by the English sentence, and loaded only when chosen. **The Bengali, Marathi,
+Tamil, Telugu and Spanish texts are machine-drafted and have not been checked by native speakers**;
+corrections are very welcome. To add a language, add a file there, list it in `KID_LANGS` in
+`src/kids/text.js`, and `npm test` will name every sentence that is missing.
+
+How well Pip speaks a language depends on the voices installed on the device; if there is none,
+the grown-ups' page says so.
+
+### With no internet
+
+After one visit to the built site (`npm run build`, which is what Vercel runs), the game opens and
+plays with no connection, and can be added to the home screen like an app. `sw.js` stores the game's
+own files and answers only for those. Served straight from the source folder it does nothing, so edits
+show up on a normal reload.
 
 | Path | Role |
 | --- | --- |
-| `src/kids/levels.js` | The ten worlds, the 100 levels, the stickers |
+| `src/kids/levels.js`, `levels_more.js`, `make.js` | The fifteen worlds, the 150 levels, the stickers |
 | `src/kids/run.js` | Turns the child's pieces into Python, runs it, decides if it won. No screen code |
 | `src/kids/play.js`, `stage.js` | The level screen, and what Pip does on it |
+| `src/kids/gym.js` | Puzzles made on the spot, built backwards from their answers |
+| `src/kids/studio.js`, `code.js` | The Code Studio screen, and the program the buttons build |
 | `src/kids/menu.js`, `progress.js` | Welcome, map, stickers, grown-ups; saved stars |
-| `src/kids/voice.js`, `text.js`, `src/styles/kids.css` | Pip's voice, English and Hindi words, the look |
+| `src/kids/voice.js`, `text.js`, `lang/`, `src/styles/kids.css` | Pip's voice, the words in each language, the look |
+
+`tests/kids.test.mjs` plays every level and checks that each answer wins and each wrong choice does
+not, solves hundreds of gym puzzles, and checks that no language is missing a sentence.
 
 ## The older game, for bigger kids
 
@@ -123,7 +155,8 @@ npm test             # both games: Node 20+, a few seconds (no install needed)
 The tests run the real engine: every lesson's solution passes and every starter fails in **all
 nine coding-word presets**, words survive a round trip through Python, the interpreter handles
 functions, classes, loops that never end and runaway output, every Robot Beach level can be won,
-translations keep their `{placeholders}`, and the source contains no network calls.
+translations keep their `{placeholders}`, and the source contains no network calls (the one file that
+fetches, `sw.js`, is tested to answer only for the game's own files).
 
 ## How it works
 
@@ -135,7 +168,8 @@ your words ──▶ words.js ──▶ Python text ──▶ pyparse.js ──�
 
 | Path | Role |
 | --- | --- |
-| `index.html` | The only page. Its Content-Security-Policy sets `connect-src 'none'`, so the app **cannot** make a network request |
+| `index.html` | The only page. Its Content-Security-Policy sets `connect-src 'none'`, so the page **cannot** send anything anywhere |
+| `sw.js`, `manifest.webmanifest` | Playing with no internet, and the home-screen icon |
 | `src/engine/words.js` | Lexer and translator: your words ⇄ Python, line numbers kept, phrases, symbols, native digits |
 | `src/engine/pyparse.js`, `pyrun.js` | A Python subset (def, class, try, lambda, f-strings, slices, dicts, turtle pen, math/random/time) that runs in the browser, step-limited so a loop that never ends stops |
 | `src/engine/course.js` | The 40 levels and the grader (goals tick themselves off) |
@@ -181,7 +215,7 @@ resets it, and *More → Me → Erase my progress* does the same). Read-aloud us
 
 ## Known limits
 
-- **Languages**: the whole app is complete in English, हिन्दी, Hinglish and 中文. Español, Français,
+- **Languages**: this bullet is about the older game. It is complete in English, हिन्दी, Hinglish and 中文. Español, Français,
   العربية and Русский have the older screens (menus, Plus, parents) translated, while the newer game
   screens after the four introductory missions sometimes fall back to English. Lessons are translated into
   Hindi and Chinese; other languages show English lessons with the learner's own coding words.

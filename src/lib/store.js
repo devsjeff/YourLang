@@ -23,8 +23,8 @@ const DEFAULTS = {
   typing: false,        // Python Peak: type the code instead of tapping the pieces
   pyDone: {},           // Python Peak levels passed in real Python mode
   plus: false, plan: "year", sound: true, voice: false, dark: null, name: "",
-  // The 100-level game for young children (src/kids): stars per level, idea cards already shown.
-  kid: { stars: {}, cards: [], voice: true, all: false },
+  // The game for young children (src/kids): stars per level, idea cards shown, puzzles solved, studio code.
+  kid: { stars: {}, cards: [], voice: true, all: false, lang: null, gym: 0, studio: "" },
 };
 
 function load() {

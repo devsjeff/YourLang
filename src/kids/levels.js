@@ -1,4 +1,4 @@
-// The 100 levels a young child plays, in ten worlds of ten.
+// The levels a child plays, in worlds of ten: the first ten worlds here, five more in levels_more.js.
 //
 // Every level is real Python. The child taps pieces, the pieces become lines of Python, and the
 // interpreter in src/engine runs them. One new idea per world, one small step per level:
@@ -12,6 +12,9 @@
 // Text is a pair: [English, Hindi]. Keep it short: it is read aloud to a child.
 //
 // Map letters:  P Pip   . floor   F friend   # rock   ~ water   * star   a apple
+
+import { MORE_WORLDS } from "./levels_more.js";
+import { LOOP, c, did, fill, nums, pic, plan, said, str, tap, times, type } from "./make.js";
 
 // ---------------------------------------------------------------- the pieces a child taps
 export const PIECES = {
@@ -27,33 +30,12 @@ export const PIECES = {
   three: { code: "print(3)", emoji: "🤟", name: ["Say 3", "3 बोलो"] },
   four: { code: "print(4)", emoji: "🖖", name: ["Say 4", "4 बोलो"] },
   stair: { code: "stair()", emoji: "🪜", name: ["Stair", "सीढ़ी"] },
+  fd: { code: "forward(100)", emoji: "✏️", name: ["Forward", "आगे"] },
+  rt: { code: "turn_right(90)", emoji: "↪️", name: ["Turn", "मुड़ो"] },
 };
 
-/** One choice for a hole in the code: the Python it puts in, and a picture for it. */
-const c = (code, icon = "") => ({ code, icon });
-const nums = (...list) => list.map((n) => c(String(n), n <= 7 ? "●".repeat(n) : ""));
-const str = (text, icon) => c(JSON.stringify(text), icon);
-const pic = (emoji) => c(JSON.stringify(emoji), emoji);
-
-// ---------------------------------------------------------------- level makers
-const stageOf = (map) => (map ? "grid" : "show");
-/** Each tap happens at once. */
-const tap = (map, pieces, solution, say, extra = {}) => ({ mode: "tap", stage: stageOf(map), map, pieces, solution, say, ...extra });
-/** Put lines in a row, then press GO. */
-const plan = (map, pieces, solution, say, extra = {}) => ({ mode: "plan", stage: stageOf(map), map, pieces, solution, say, slots: solution.length, ...extra });
-/** Code with holes (each ? is one hole). */
-const fill = (code, holes, solution, say, extra = {}) => ({ mode: "fill", stage: stageOf(extra.map), code, holes, solution, say, ...extra });
-/** Type the lines, letter by letter. */
-const type = (solution, say, extra = {}) => ({ mode: "type", stage: stageOf(extra.map), solution, say, ...extra });
-
-const said = (...list) => ({ said: list.map(String) });
-const did = (...list) => ({ did: list });
-const times = (n, x) => Array(n).fill(x);
-
-const LOOP = (body) => ["for i in range(?):", ...body];
-
-// ---------------------------------------------------------------- the ten worlds
-export const WORLDS = [
+// ---------------------------------------------------------------- the first ten worlds
+const FIRST_WORLDS = [
   {
     id: "beach", icon: "🏖️", sky: "#8fdcff", ground: "#ffe3a3", name: ["Pip's Beach", "पिप का बीच"],
     idea: ["Tell Pip what to do", "पिप को बताओ क्या करना है"],
@@ -365,7 +347,9 @@ export const WORLDS = [
   },
 ];
 
-/** All 100 levels in order, numbered from 1. */
+export const WORLDS = [...FIRST_WORLDS, ...MORE_WORLDS];
+
+/** All the levels in order, numbered from 1. */
 export const LEVELS = WORLDS.flatMap((world, w) => world.levels.map((level, i) => Object.assign(level, {
   id: w * 10 + i + 1, world: w, spot: i,
   teach: i === 0 ? world.teach : undefined,
@@ -382,4 +366,4 @@ export const PLAYGROUND = {
 };
 
 /** One sticker for every level. */
-export const STICKERS = [..."🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦆🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🐢🐍🦎🐙🦑🦐🦀🐡🐠🐟🐬🐳🐋🦈🐊🐅🐆🦓🦍🐘🦏🐪🐫🦒🐃🐂🐄🍎🍌🍇🍓🍉🍒🍑🍍🥝🍅🥕🌽🍕🍔🍟🌭🍿🍩🍪🎂🚗🚕🚌🚑🚒🚜🚲🚂🚁🚀⛵🛸🎈🎁🧸⚽🏀🎸🌈👑"];
+export const STICKERS = [..."🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦆🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🐢🐍🦎🐙🦑🦐🦀🐡🐠🐟🐬🐳🐋🦈🐊🐅🐆🦓🦍🐘🦏🐪🐫🦒🐃🐂🐄🍎🍌🍇🍓🍉🍒🍑🍍🥝🍅🥕🌽🍕🍔🍟🌭🍿🍩🍪🎂🚗🚕🚌🚑🚒🚜🚲🚂🚁🚀⛵🛸🎈🎁🧸⚽🏀🎸🌈👑🌸🌼🌻🌷🌹🍀🌵🌴🌲🍄🐚🌙🌍🌋🗻🏰🗼🗽🎡🎢🎠🎪🎨🎭🎯🎲🎮🎺🎻🥁🏏🏑🏸🎾🏐🏓🥇🏆🎓📚🔭🔬💎🔮🪁🧩🤖👾🛺🌟"];
