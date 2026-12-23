@@ -14,6 +14,7 @@ import { brand, langSwitch } from "./kit.js";
 import { pip } from "./parts.js";
 import { openParent, openPlus } from "./sheets.js";
 import { openWordsEditor } from "./wordsEditor.js";
+import { L } from "../kids/text.js";
 import { BEACH } from "./world.js";
 
 const COLOURS = { tomato: "var(--coral)", cobalt: "var(--ocean)", marigold: "var(--sun)", leaf: "var(--mint)", plum: "var(--grape)" };
@@ -92,6 +93,7 @@ function openMore() {
       row(t("tabMake"), "wand", () => app.home("make")),
       row(t("tabMe"), "person", () => app.home("me")),
       row(t("introAgain"), "play", () => app.intro()),
+      row(L(["100-level game for little kids", "छोटे बच्चों का 100 लेवल वाला खेल"]), "star", () => app.welcome()),
       document.body.dataset.classroom ? row(t("classroom"), "code", () => location.assign(document.body.dataset.classroom)) : null),
     h("button", { class: "btn block", type: "button", onclick: () => s.close() }, t("close"))));
 }

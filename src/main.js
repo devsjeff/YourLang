@@ -1,4 +1,6 @@
 // YourLang: starts the app. Everything runs in the browser; there is no server.
+// The front door is the 100-level game for young children (src/kids). The older game for bigger
+// kids (src/game) is one tap away, in the grown-ups' corner.
 import { app } from "./app.js";
 import { BeachLevel } from "./game/beach.js";
 import { showIntro } from "./game/intro.js";
@@ -7,6 +9,8 @@ import { makeScreen, mapScreen, meScreen, peakScreen, starsScreen } from "./game
 import { topbar } from "./game/parts.js";
 import { openPlus } from "./game/sheets.js";
 import { Workshop } from "./game/workshop.js";
+import { grownups, kidMap, stickers, welcome } from "./kids/menu.js";
+import { openLevel } from "./kids/play.js";
 import { h } from "./lib/dom.js";
 import { configureSound, sfx } from "./lib/sound.js";
 import { guessLang, setLang, t } from "./lib/strings.js";
@@ -48,6 +52,8 @@ function home(next = tab) {
 function changeLang(code) { useLang(code); home(); }
 
 Object.assign(app, {
+  welcome, kidMap, stickers, grownups,
+  level: openLevel,
   home,
   beach: (i) => new BeachLevel(Math.max(0, Math.min(7, i))),
   workshop: () => new Workshop(),
@@ -71,6 +77,5 @@ function openClassroomBookmark() {
 window.addEventListener("hashchange", openClassroomBookmark);
 if (!openClassroomBookmark()) {
   setLang(me.lang || guessLang());
-  if (me.introSeen && me.lang) home("map");
-  else showIntro();
+  welcome();
 }

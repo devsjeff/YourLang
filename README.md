@@ -1,11 +1,55 @@
 # YourLang
 
-**Learn to code in your own words.** A game for children (and anyone new to code) that starts with
-*what coding is*, lets you **invent your own coding words** in your own language, and then climbs
-to **real Python**, with your words on the screen and the real Python one tap away.
+**Play with Pip the parrot and learn Python.** The front page is a game for a child of about five who
+has never heard of coding: one big Play button, Pip speaks every instruction aloud, a pointing hand
+shows where to tap, and there are **100 tiny levels** that start with a single arrow and end with the
+child typing real Python. English and हिन्दी.
 
 It is a **static web app**: plain HTML, CSS and JavaScript modules. No server, no database, no
 account, no build step, and it makes no network requests at all.
+
+## The 100 levels
+
+Every level is real Python, run by the interpreter in `src/engine`. One new idea per world of ten,
+shown once on a picture card before it is used:
+
+| Levels | World | What the child learns |
+| --- | --- | --- |
+| 1–10 | 🏖️ Pip's Beach | tap a word and Pip does it: `right()`, `up()`, `jump()` |
+| 11–20 | 🌴 Jungle Plans | put steps in order, press GO, fix a bug |
+| 21–30 | 🎤 Talking Town | `print("hi")` and why words need quotes |
+| 31–40 | 🎡 Fun Fair | `for i in range(3):` |
+| 41–50 | 🍎 Apple Farm | numbers, `+` and `-`, counting |
+| 51–60 | 🧸 Toy Room | variables, as boxes with names |
+| 61–70 | 🌦️ Rainy Hill | `if` and `else` |
+| 71–80 | 🚂 Animal Train | lists, counting from zero, `len`, `append` |
+| 81–90 | 🪄 Magic School | `def`: the child's own words |
+| 91–100 | 🚀 Rocket Sky | typing the code letter by letter, then a certificate |
+
+For a young child:
+
+- **Nothing has to be read.** Instructions and what Pip prints are spoken with the device's own voice.
+- **Nothing is lost.** A wrong try gets a gentle "try again"; after two, the hand shows the next tap.
+- **Something to collect.** Up to three stars and one sticker for every level, and a playground with
+  no task at all.
+- **For grown-ups** (behind a sum): progress, what the child is learning, voice and sound switches,
+  open every level, erase progress, and the older game below.
+
+Levels are data in `src/kids/levels.js`; `tests/kids.test.mjs` plays all of them and checks that each
+answer wins and each wrong choice does not.
+
+| Path | Role |
+| --- | --- |
+| `src/kids/levels.js` | The ten worlds, the 100 levels, the stickers |
+| `src/kids/run.js` | Turns the child's pieces into Python, runs it, decides if it won. No screen code |
+| `src/kids/play.js`, `stage.js` | The level screen, and what Pip does on it |
+| `src/kids/menu.js`, `progress.js` | Welcome, map, stickers, grown-ups; saved stars |
+| `src/kids/voice.js`, `text.js`, `src/styles/kids.css` | Pip's voice, English and Hindi words, the look |
+
+## The older game, for bigger kids
+
+Reached from *For grown-ups → For bigger kids*. It lets a child **invent their own coding words** in
+their own language, then climbs to **real Python**.
 
 ```
  🏝  Robot Beach        →   🛠  Word Workshop        →   ⛰  Python Peak
@@ -19,12 +63,12 @@ account, no build step, and it makes no network requests at all.
  दिखाओ("नमस्ते")  →    print("नमस्ते")
 ```
 
-## The journey
+### Its journey
 
 Every screen aims to ask for one thing at a time, under one short headline, with a
 **हिन्दी | English** switch at the top (the globe next to it has the other languages).
 
-The game opens directly on Pip’s island. Two block puzzles teach instructions and order.
+This game starts on Pip’s island. Two block puzzles teach instructions and order.
 Then choose a word such as `show` or `दिखाओ` and try a message with Python’s `print`.
 The first word carries over to Word Workshop. The opening missions can be replayed from **More**.
 
@@ -73,7 +117,7 @@ Elsewhere, upload the folder to any static host. On GitHub Pages: *Settings → 
 ### Test it
 
 ```bash
-npm test             # the game: Node 20+, 86 tests, a few seconds (no install needed)
+npm test             # both games: Node 20+, a few seconds (no install needed)
 ```
 
 The tests run the real engine: every lesson's solution passes and every starter fails in **all

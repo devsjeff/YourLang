@@ -2,7 +2,7 @@
 // The program is interpreted from its own syntax tree, so it can never touch the page,
 // the files or the internet. Infinite loops are stopped by a step budget.
 //
-//   const result = await runProgram(pythonSource, { onOutput, onDraw, onInput, shouldStop })
+//   const result = await runProgram(pythonSource, { onOutput, onDraw, onInput, shouldStop, builtins, onStep })
 //   result = { status: "ok" | "error" | "stopped" | "timeout" | "output_limit", error?, steps }
 
 import { parse, PySyntaxError } from "./pyparse.js";
@@ -337,6 +337,7 @@ function* evIndex(i, env) {
 function* ex(s, env) {
   yield* tick();
   curLine = s.line;
+  CTX.onStep?.(s.line, CTX.globalEnv.vars);
   switch (s.t) {
     case "Expr": yield* ev(s.e, env); return undefined;
     case "Pass": return undefined;
@@ -834,9 +835,12 @@ export async function runProgram(source, opts = {}) {
     steps: 0, depth: 0, maxSteps: opts.maxSteps ?? 1_500_000, random: opts.random || Math.random,
     write: (text) => { written += text.length; if (written > 200000) throw new PyError("OutputLimit", "Too much output"); opts.onOutput?.(text); },
     draw: (cmd) => opts.onDraw?.(cmd),
+    onStep: opts.onStep,
   };
   ctx.builtins = makeBuiltins(ctx);
   addPen(ctx.builtins, ctx);
+  // The screen running the program may add its own words (jump, clap, …) or replace some.
+  for (const [name, fn] of Object.entries(opts.builtins || {})) ctx.builtins.set(name, new Native(name, fn));
   ctx.globalEnv = new Env();
   CTX = ctx;
   curLine = 0;
@@ -868,6 +872,7 @@ export async function runProgram(source, opts = {}) {
       error = { type: "RecursionError", message: "maximum recursion depth exceeded", line: curLine, name: null };
     } else throw err;
   }
+  opts.onStep?.(0, ctx.globalEnv.vars); // what the last line changed
   return { status, error, steps: ctx.steps, ms: Date.now() - started };
 }
 
